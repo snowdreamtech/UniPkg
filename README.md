@@ -71,12 +71,43 @@ pip install snowdreamtech-unipkg
 
 ### Available Commands
 
+**`.uni` Packaging Commands:**
+
+- `unipkg init [dir]`: Initialize a standard `.uni` package project scaffold (`--type`, `--id`, `--name`, `--with-bridge`)
+- `unipkg validate [dir]`: Validate `manifest.toml` and package layout without building a `.uni` archive (`--json`)
+- `unipkg build [dir]`: Build a deterministic `.uni` archive with `checksums.sha256` and optional PGP signature (`-o`, `--sign-key`, `--passphrase`)
+- `unipkg sign <file.uni>`: Sign or re-sign an existing `.uni` archive (`-o`, `--sign-key`, `--passphrase`)
+- `unipkg verify <file.uni>`: Verify `.uni` archive integrity, manifest, checksums, and signature (`--trusted-key`, `--allow-untrusted`)
+- `unipkg inspect <file.uni>`: Inspect `.uni` package metadata, permissions, and trust status in JSON
+- `unipkg keygen`: Generate a cross-platform PGP keypair (`--algo ed25519|rsa`, `--bits`, `--name`, `--email`, `--out-dir`, `--passphrase`)
+
+**Packaging & Signing Example (CI/CD Friendly):**
+
+```bash
+# 1. Scaffold and validate
+unipkg init ./my-app --type static --id com.example.myapp --name "My App"
+unipkg validate ./my-app
+
+# 2. Generate an Ed25519 PGP keypair (pure-Go, cross-platform)
+unipkg keygen --algo ed25519 --name "Publisher" --email "pub@example.com" --out-dir ./keys
+
+# 3. Build and sign (or use UNIPKG_SIGN_KEY / UNIPKG_SIGN_PASSPHRASE env vars)
+unipkg build ./my-app -o ./my-app.uni
+UNIPKG_SIGN_KEY=./keys/publisher.key.asc unipkg sign ./my-app.uni
+
+# 4. Verify and inspect
+unipkg verify ./my-app.uni --trusted-key ./keys/publisher.pub.asc
+unipkg inspect ./my-app.uni --trusted-key ./keys/publisher.pub.asc
+```
+
+**Utility Commands:**
+
 - `unipkg version`: Print the version number
 - `unipkg doctor`: Check system health and diagnose issues
 - `unipkg self-update`: Update to the latest version
 - `unipkg cache`: Manage local cache
 - `unipkg config`: Manage configuration
-- `unipkg license`: Manage copyright license headers
+- `unipkg completion`: Generate or install shell completion scripts
 
 ## 🛠️ Operations Guide
 

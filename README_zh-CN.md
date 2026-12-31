@@ -71,12 +71,43 @@ pip install snowdreamtech-unipkg
 
 ### 可用命令
 
+**`.uni` 打包与签名命令：**
+
+- `unipkg init [dir]`: 初始化标准 `.uni` 扩展包项目脚手架（`--type`、`--id`、`--name`、`--with-bridge`）
+- `unipkg validate [dir]`: 仅校验 `manifest.toml` 与项目目录结构，不生成 `.uni` 归档（支持 `--json`）
+- `unipkg build [dir]`: 确定性构建 `.uni` 压缩包，生成 `checksums.sha256` 并支持可选 PGP 签名（`-o`、`--sign-key`、`--passphrase`）
+- `unipkg sign <file.uni>`: 对已有 `.uni` 包进行独立签名或重签（`-o`、`--sign-key`、`--passphrase`）
+- `unipkg verify <file.uni>`: 校验 `.uni` 包安全性、清单规范、1:1 校验和与 PGP 签名（`--trusted-key`、`--allow-untrusted`）
+- `unipkg inspect <file.uni>`: 以 JSON 格式检视 `.uni` 包元数据、权限声明与信任状态
+- `unipkg keygen`: 跨平台生成 PGP 密钥对（`--algo ed25519|rsa`、`--bits`、`--name`、`--email`、`--out-dir`、`--passphrase`）
+
+**打包与签名示例（适配 CI/CD 环境变量）：**
+
+```bash
+# 1. 初始化脚手架并校验规范
+unipkg init ./my-app --type static --id com.example.myapp --name "My App"
+unipkg validate ./my-app
+
+# 2. 跨平台生成 Ed25519 PGP 密钥对（纯 Go，无需系统安装 gpg）
+unipkg keygen --algo ed25519 --name "Publisher" --email "pub@example.com" --out-dir ./keys
+
+# 3. 打包并签名（也可直接通过 UNIPKG_SIGN_KEY / UNIPKG_SIGN_PASSPHRASE 环境变量传入）
+unipkg build ./my-app -o ./my-app.uni
+UNIPKG_SIGN_KEY=./keys/publisher.key.asc unipkg sign ./my-app.uni
+
+# 4. 校验与检视
+unipkg verify ./my-app.uni --trusted-key ./keys/publisher.pub.asc
+unipkg inspect ./my-app.uni --trusted-key ./keys/publisher.pub.asc
+```
+
+**基础工具命令：**
+
 - `unipkg version`: 打印版本号
 - `unipkg doctor`: 检查系统健康状况并诊断问题
 - `unipkg self-update`: 更新到最新版本
 - `unipkg cache`: 管理本地缓存
 - `unipkg config`: 管理配置
-- `unipkg license`: 管理源代码文件中的版权许可头
+- `unipkg completion`: 生成或安装 Shell 自动补全脚本
 
 ## 🛠️ 运维指南
 
