@@ -20,8 +20,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ProtonMail/gopenpgp/v2/crypto"
-
 	"github.com/snowdreamtech/unipkg/pkg/manifest"
 )
 
@@ -376,36 +374,9 @@ func BuildPackage(sourceDir, outPath, signingKeyPath, passphrase string) (string
 	var sigBytes []byte
 	var pubBytes []byte
 	if signingKeyPath != "" {
-		privArmor, err := os.ReadFile(signingKeyPath)
-		if err != nil {
-			return "", fmt.Errorf("failed to read signing key: %w", err)
-		}
-		privKey, err := crypto.NewKeyFromArmored(string(privArmor))
-		if err != nil {
-			return "", fmt.Errorf("invalid armored PGP key: %w", err)
-		}
-		if passphrase != "" {
-			privKey, err = privKey.Unlock([]byte(passphrase))
-			if err != nil {
-				return "", fmt.Errorf("failed to unlock PGP key: %w", err)
-			}
-		}
-		kr, err := crypto.NewKeyRing(privKey)
+		sigBytes, pubBytes, err = signChecksums(checksumBytes, signingKeyPath, passphrase)
 		if err != nil {
 			return "", err
-		}
-		sig, err := kr.SignDetached(crypto.NewPlainMessage(checksumBytes))
-		if err != nil {
-			return "", err
-		}
-		sigStr, err := sig.GetArmored()
-		if err != nil {
-			return "", err
-		}
-		sigBytes = []byte(sigStr)
-		pubStr, err := privKey.GetArmoredPublicKey()
-		if err == nil {
-			pubBytes = []byte(pubStr)
 		}
 	}
 

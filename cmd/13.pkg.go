@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/ProtonMail/gopenpgp/v2/crypto"
 	"github.com/spf13/cobra"
 
 	"github.com/snowdreamtech/unipkg/internal/pkgmgr"
@@ -23,13 +22,28 @@ var (
 	pkgBuildOut         string
 	pkgSignKey          string
 	pkgSignPass         string
+	pkgSignOut          string
 	pkgVerifyUntrusted  bool
 	pkgVerifyKeys       []string
 	pkgKeygenName       string
 	pkgKeygenEmail      string
+	pkgKeygenAlgo       string
+	pkgKeygenBits       int
 	pkgKeygenOutDir     string
 	pkgKeygenPassphrase string
 )
+
+func resolveSigningCredentials(flagKey, flagPass string) (string, string) {
+	key := flagKey
+	if key == "" {
+		key = os.Getenv("UNIPKG_SIGN_KEY")
+	}
+	pass := flagPass
+	if pass == "" {
+		pass = os.Getenv("UNIPKG_SIGN_PASSPHRASE")
+	}
+	return key, pass
+}
 
 var pkgInitCmd = &cobra.Command{
 	Use:   "init [dir]",
@@ -53,6 +67,36 @@ var pkgInitCmd = &cobra.Command{
 	},
 }
 
+var pkgValidateCmd = &cobra.Command{
+	Use:   "validate [dir]",
+	Short: "Validate manifest.toml and package layout without building a .uni archive",
+	Args:  cobra.MaximumNArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		dir := "."
+		if len(args) > 0 {
+			dir = args[0]
+		}
+		res, err := pkgmgr.ValidateProject(dir)
+		if err != nil {
+			return err
+		}
+		if jsonOutput {
+			out, err := json.MarshalIndent(res, "", "  ")
+			if err != nil {
+				return err
+			}
+			fmt.Println(string(out))
+			return nil
+		}
+		fmt.Printf("Validated .uni project: %s@%s (type=%s, runtime=%s, files=%d)\n",
+			res.ID, res.Version, res.Type, res.RuntimeType, res.FileCount)
+		for _, w := range res.Warnings {
+			fmt.Printf("  warning: %s\n", w)
+		}
+		return nil
+	},
+}
+
 var pkgBuildCmd = &cobra.Command{
 	Use:   "build [dir]",
 	Short: "Build a deterministic .uni archive with checksums and optional PGP signature",
@@ -62,11 +106,27 @@ var pkgBuildCmd = &cobra.Command{
 		if len(args) > 0 {
 			dir = args[0]
 		}
-		outPath, err := pkgmgr.BuildPackage(dir, pkgBuildOut, pkgSignKey, pkgSignPass)
+		signKey, signPass := resolveSigningCredentials(pkgSignKey, pkgSignPass)
+		outPath, err := pkgmgr.BuildPackage(dir, pkgBuildOut, signKey, signPass)
 		if err != nil {
 			return err
 		}
 		fmt.Printf("Built .uni package: %s\n", outPath)
+		return nil
+	},
+}
+
+var pkgSignCmd = &cobra.Command{
+	Use:   "sign <file.uni>",
+	Short: "Sign or re-sign an existing .uni archive using a PGP private key",
+	Args:  cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		signKey, signPass := resolveSigningCredentials(pkgSignKey, pkgSignPass)
+		outPath, err := pkgmgr.SignPackage(args[0], pkgSignOut, signKey, signPass)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("Signed .uni package: %s\n", outPath)
 		return nil
 	},
 }
@@ -127,23 +187,11 @@ var pkgInspectCmd = &cobra.Command{
 
 var pkgKeygenCmd = &cobra.Command{
 	Use:   "keygen",
-	Short: "Generate a PGP keypair for signing .uni packages",
+	Short: "Generate a cross-platform PGP keypair for signing .uni packages",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		key, err := crypto.GenerateKey(pkgKeygenName, pkgKeygenEmail, "rsa", 2048)
-		if err != nil {
-			return err
-		}
-		if pkgKeygenPassphrase != "" {
-			key, err = key.Lock([]byte(pkgKeygenPassphrase))
-			if err != nil {
-				return err
-			}
-		}
-		privArmored, err := key.Armor()
-		if err != nil {
-			return err
-		}
-		pubArmored, err := key.GetArmoredPublicKey()
+		pubArmored, privArmored, fingerprint, err := pkgmgr.GenerateKeypair(
+			pkgKeygenName, pkgKeygenEmail, pkgKeygenAlgo, pkgKeygenBits, pkgKeygenPassphrase,
+		)
 		if err != nil {
 			return err
 		}
@@ -158,8 +206,8 @@ var pkgKeygenCmd = &cobra.Command{
 		if err := os.WriteFile(privPath, []byte(privArmored+"\n"), 0o600); err != nil {
 			return err
 		}
-		fmt.Printf("Generated PGP keypair (fingerprint=%s):\n  public:  %s\n  private: %s\n",
-			key.GetFingerprint(), pubPath, privPath)
+		fmt.Printf("Generated %s PGP keypair (fingerprint=%s):\n  public:  %s\n  private: %s\n",
+			pkgKeygenAlgo, fingerprint, pubPath, privPath)
 		return nil
 	},
 }
@@ -189,8 +237,12 @@ func init() {
 	pkgInitCmd.Flags().BoolVar(&pkgInitWithBridge, "with-bridge", false, "include /static/bridge.js and UniHub theme-sync boilerplate (for static/plugin)")
 
 	pkgBuildCmd.Flags().StringVarP(&pkgBuildOut, "out", "o", "", "output .uni file path")
-	pkgBuildCmd.Flags().StringVar(&pkgSignKey, "sign-key", "", "armored PGP private key file path")
-	pkgBuildCmd.Flags().StringVar(&pkgSignPass, "passphrase", "", "PGP private key passphrase")
+	pkgBuildCmd.Flags().StringVar(&pkgSignKey, "sign-key", "", "armored PGP private key file path or inline key (or UNIPKG_SIGN_KEY)")
+	pkgBuildCmd.Flags().StringVar(&pkgSignPass, "passphrase", "", "PGP private key passphrase (or UNIPKG_SIGN_PASSPHRASE)")
+
+	pkgSignCmd.Flags().StringVarP(&pkgSignOut, "out", "o", "", "output .uni file path (defaults to overwriting input)")
+	pkgSignCmd.Flags().StringVar(&pkgSignKey, "sign-key", "", "armored PGP private key file path or inline key (or UNIPKG_SIGN_KEY)")
+	pkgSignCmd.Flags().StringVar(&pkgSignPass, "passphrase", "", "PGP private key passphrase (or UNIPKG_SIGN_PASSPHRASE)")
 
 	pkgVerifyCmd.Flags().BoolVar(&pkgVerifyUntrusted, "allow-untrusted", false, "allow unsigned or untrusted .uni packages")
 	pkgVerifyCmd.Flags().StringSliceVar(&pkgVerifyKeys, "trusted-key", nil, "armored PGP public key file path(s) to trust")
@@ -199,8 +251,10 @@ func init() {
 
 	pkgKeygenCmd.Flags().StringVar(&pkgKeygenName, "name", "UniHub Publisher", "publisher name")
 	pkgKeygenCmd.Flags().StringVar(&pkgKeygenEmail, "email", "publisher@example.com", "publisher email")
+	pkgKeygenCmd.Flags().StringVar(&pkgKeygenAlgo, "algo", "ed25519", "key algorithm: ed25519 or rsa")
+	pkgKeygenCmd.Flags().IntVar(&pkgKeygenBits, "bits", 2048, "RSA key size in bits (used when --algo=rsa)")
 	pkgKeygenCmd.Flags().StringVar(&pkgKeygenOutDir, "out-dir", ".", "output directory for publisher.pub.asc and publisher.key.asc")
 	pkgKeygenCmd.Flags().StringVar(&pkgKeygenPassphrase, "passphrase", "", "optional passphrase to lock private key")
 
-	rootCmd.AddCommand(pkgInitCmd, pkgBuildCmd, pkgVerifyCmd, pkgInspectCmd, pkgKeygenCmd)
+	rootCmd.AddCommand(pkgInitCmd, pkgValidateCmd, pkgBuildCmd, pkgSignCmd, pkgVerifyCmd, pkgInspectCmd, pkgKeygenCmd)
 }
