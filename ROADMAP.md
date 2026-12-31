@@ -1,46 +1,37 @@
-# Roadmap
+# UniPkg Roadmap
 
-This document outlines the planned improvements and future direction of the **Snowdream Tech AI IDE Template**.
+This document outlines the completed capabilities and planned future direction of **UniPkg (`unipkg`)** for the `.uni` package ecosystem.
 
-> Items are subject to change based on community feedback and ecosystem evolution. To suggest additions, open a [Discussion](https://github.com/snowdreamtech/template/discussions).
+> Items are subject to change based on UniHub ecosystem evolution. To suggest additions, open a [Discussion](https://github.com/snowdreamtech/UniPkg/discussions).
 
 ## ✅ Completed
 
-- [x] Core AI rule system (`.agent/rules/`) as Single Source of Truth
-- [x] SpecKit workflow suite (specify → plan → tasks → implement)
-- [x] 50+ AI IDE configuration directories
-- [x] DevContainer with Docker Compose
-- [x] Comprehensive CI/CD (lint, security, CodeQL, stale, GoReleaser)
-- [x] Pre-commit hooks with 50+ quality gates
-- [x] GitHub community health files
-- [x] VS Code productivity suite (tasks + launch configs)
-- [x] Project hydration script (`scripts/init-project.sh`)
-- [x] Atomic commit discipline in AI agent guidelines
+- [x] **Manifest & Validation (`pkg/manifest`)** — parse and validate `manifest.toml` across `static`, `process`, `container`, and `plugin` runtimes
+- [x] **Deterministic Packaging (`unipkg build`)** — reproducible `.uni` tar.gz archives with `.uniignore`, `SOURCE_DATE_EPOCH`, and `checksums.sha256`
+- [x] **Project Scaffolding & Pre-flight (`unipkg init`, `unipkg validate`)** — standard `.uni` scaffolds (including `--with-bridge`) and non-packaging layout checks
+- [x] **Cross-Platform Pure-Go Keygen & Key Info (`unipkg keygen`, `unipkg key info`)** — `ed25519` and `rsa` PGP keypair generation and key inspection without external `gpg`
+- [x] **Signing, Notarization & Verification (`unipkg sign`, `unipkg notarize`, `unipkg verify`, `unipkg inspect`)** — PGP signing, official `notarization.asc` tickets (`--ticket-out` / `--ticket`), anti-traversal/symlink/SVG-XSS checks, and CI env var support (`UNIPKG_SIGN_KEY`, `UNIPKG_SIGN_PASSPHRASE`)
+- [x] **CI/CD Action (`setup-unipkg`)** — GitHub Action supporting `npm`, `pip`, `release`, and `go` installation with caching
 
-## 🔄 In Progress
+## 📅 Planned (Deferred / Future Follow-up)
 
-- [ ] Automated rule synchronization across all AI IDE directories
-- [ ] Expanded language-specific rules (`.agent/rules/*.md` per language/framework)
+### Short-term (CLI & Developer Experience)
 
-## 📅 Planned
+- [ ] **Official Embedded Public Keys (`EmbeddedOfficialKeys`)** — inject SnowdreamTech official PGP public keys at build time via `.goreleaser.yaml` `ldflags` once official store keys are established
+- [ ] **Package Diff (`unipkg diff <old.uni> <new.uni>`)** — compare `manifest.toml` (especially new permissions, `min_upgrade_version`), file changes, and size deltas between two `.uni` releases
+- [ ] **Key Export (`unipkg key export <priv.asc>`)** — recover/export the armored public key from a private key file
+- [ ] **Multi-Arch Process Build Overrides (`unipkg build --platform / --main`)** — simplify matrix CI builds for `process` packages across Linux/macOS/Windows
 
-### Short-term
+### Mid-term (Security & Template Ecosystem)
 
-- [ ] **MCP (Model Context Protocol) integration** — standardized tool definitions for AI agents
-- [ ] **Semantic Release** — fully automated versioning and CHANGELOG generation on merge to main
-- [ ] **Multi-language bootstrap** — detect project language and auto-configure relevant linters
+- [ ] **Revocation Feed CLI (`unipkg verify --revocation-feed`, `unipkg revoke-sign`)** — integrate signed `revocations.json` + `revocations.json.asc` checks into `unipkg verify` and provide tooling to sign advisory feeds
+- [ ] **Starter Templates Integration (`unipkg init --template`)** — fetch full project templates from `unihub-starter-templates`
 
-### Mid-term
+### Long-term (Self-Hosted Official Store Integration)
 
-- [ ] **Repository health dashboard** — aggregated badge report for all quality signals
-- [ ] **AI-assisted PR review** — automated code review workflow using agent capabilities
-- [ ] **Template versioning** — track which template version a downstream project was cloned from
-
-### Long-term
-
-- [ ] **Plugin registry** — extensible SpecKit workflow marketplace
-- [ ] **Cross-repo rule sync** — GitHub App to propagate rule updates to downstream repositories
+- [ ] **Store Index Generation (`unipkg index`)** — scan `.uni` artifacts and generate signed `repo-index.json` + `repo-index.json.asc` for the self-hosted official UniHub store
+- [ ] **Store Submission (`unipkg publish`)** — authenticate and submit signed `.uni` packages to the self-hosted official store review/notarization pipeline
 
 ## 💬 Suggest a Feature
 
-Open a [Feature Request](https://github.com/snowdreamtech/template/issues/new?template=feature_request.yml) or start a [Discussion](https://github.com/snowdreamtech/template/discussions/new?category=general).
+Open a [Feature Request](https://github.com/snowdreamtech/UniPkg/issues/new?template=feature_request.yml) or start a [Discussion](https://github.com/snowdreamtech/UniPkg/discussions/new?category=general).
