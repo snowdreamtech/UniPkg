@@ -16,13 +16,14 @@ const (
 	MaxUncompressedBytes  int64 = 2 << 30   // 2 GiB
 	MaxFileCount          int   = 20000
 
-	MaxManifestBytes  int64 = 256 << 10 // 256 KiB
-	MaxSignatureBytes int64 = 64 << 10  // 64 KiB
-	MaxPublisherBytes int64 = 64 << 10  // 64 KiB
-	MaxIconSVGBytes   int64 = 256 << 10 // 256 KiB
-	MaxIconPNGBytes   int64 = 1 << 20   // 1 MiB
-	MaxDocBytes       int64 = 512 << 10 // 512 KiB
-	MaxChecksumsBytes int64 = 4 << 20   // 4 MiB
+	MaxManifestBytes     int64 = 256 << 10 // 256 KiB
+	MaxSignatureBytes    int64 = 64 << 10  // 64 KiB
+	MaxPublisherBytes    int64 = 64 << 10  // 64 KiB
+	MaxNotarizationBytes int64 = 64 << 10  // 64 KiB
+	MaxIconSVGBytes      int64 = 256 << 10 // 256 KiB
+	MaxIconPNGBytes      int64 = 1 << 20   // 1 MiB
+	MaxDocBytes          int64 = 512 << 10 // 512 KiB
+	MaxChecksumsBytes    int64 = 4 << 20   // 4 MiB
 
 	DiskSafetyBufferBytes int64 = 512 << 20 // 512 MiB
 )
@@ -32,6 +33,7 @@ type TrustLevel string
 
 const (
 	TrustOfficial  TrustLevel = "official"
+	TrustNotarized TrustLevel = "notarized"
 	TrustTrusted   TrustLevel = "trusted"
 	TrustUntrusted TrustLevel = "untrusted"
 	TrustRevoked   TrustLevel = "revoked"

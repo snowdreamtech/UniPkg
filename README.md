@@ -77,6 +77,7 @@ pip install snowdreamtech-unipkg
 - `unipkg validate [dir]`: Validate `manifest.toml` and package layout without building a `.uni` archive (`--json`)
 - `unipkg build [dir]`: Build a deterministic `.uni` archive with `checksums.sha256` and optional PGP signature (`-o`, `--sign-key`, `--passphrase`)
 - `unipkg sign <file.uni>`: Sign or re-sign an existing `.uni` archive (`-o`, `--sign-key`, `--passphrase`)
+- `unipkg notarize <file.uni>`: Notarize a `.uni` archive with an official/notary signature while preserving developer `signature.asc` (`-o`, `--ticket-out`, `--sign-key`, `--passphrase`)
 - `unipkg verify <file.uni>`: Verify `.uni` archive integrity, manifest, checksums, and signature (`--trusted-key`, `--allow-untrusted`)
 - `unipkg inspect <file.uni>`: Inspect `.uni` package metadata, permissions, and trust status in JSON
 - `unipkg keygen`: Generate a cross-platform PGP keypair (`--algo ed25519|rsa`, `--bits`, `--name`, `--email`, `--out-dir`, `--passphrase`)

@@ -26,6 +26,7 @@ var (
 		"checksums.sha256":    true,
 		"signature.asc":       true,
 		"publisher.asc":       true,
+		"notarization.asc":    true,
 		"icon.svg":            true,
 		"icon.png":            true,
 		"LICENSE":             true,
@@ -86,6 +87,7 @@ type ExtractedPackage struct {
 	ChecksumsRaw     []byte
 	SignatureRaw     []byte
 	PublisherRaw     []byte
+	NotarizationRaw  []byte
 	ReadmeRaw        []byte
 	ChangelogRaw     []byte
 	IconExt          string
@@ -291,6 +293,8 @@ func extractRegularFile(tr io.Reader, hdr *tar.Header, normPath, targetPath stri
 		maxSize = MaxSignatureBytes
 	case "publisher.asc":
 		maxSize = MaxPublisherBytes
+	case "notarization.asc":
+		maxSize = MaxNotarizationBytes
 	case "icon.svg":
 		maxSize = MaxIconSVGBytes
 	case "icon.png":
@@ -352,7 +356,7 @@ func extractRegularFile(tr io.Reader, hdr *tar.Header, normPath, targetPath stri
 
 func isBufferedControlOrDoc(normPath string) bool {
 	switch normPath {
-	case "manifest.toml", "checksums.sha256", "signature.asc", "publisher.asc",
+	case "manifest.toml", "checksums.sha256", "signature.asc", "publisher.asc", "notarization.asc",
 		"icon.svg", "icon.png", "README.md", "CHANGELOG.md":
 		return true
 	default:
@@ -378,6 +382,8 @@ func populateControlFile(normPath string, data []byte, pkg *ExtractedPackage) er
 		pkg.SignatureRaw = data
 	case "publisher.asc":
 		pkg.PublisherRaw = data
+	case "notarization.asc":
+		pkg.NotarizationRaw = data
 	case "README.md":
 		pkg.ReadmeRaw = data
 	case "CHANGELOG.md":

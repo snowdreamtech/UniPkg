@@ -39,7 +39,7 @@ var verifyCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		trust, err := pkgmgr.VerifyPackageTrust(pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, policy)
+		trust, err := pkgmgr.VerifyPackageTrustWithNotarization(pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, pkg.NotarizationRaw, policy)
 		if err != nil {
 			return err
 		}

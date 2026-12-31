@@ -24,7 +24,7 @@ func InspectPackage(uniPath string, policy TrustPolicy) (*InspectResult, error) 
 		return nil, err
 	}
 
-	trust, trustErr := VerifyPackageTrust(pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, policy)
+	trust, trustErr := VerifyPackageTrustWithNotarization(pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, pkg.NotarizationRaw, policy)
 	if trustErr != nil && trust == nil {
 		return nil, trustErr
 	}

@@ -115,6 +115,42 @@ func signChecksums(checksumBytes []byte, signingKeyInput, passphrase string) ([]
 	return []byte(sigStr), pubBytes, nil
 }
 
+// collectExtractedPayload reads extracted payload files (excluding control files) and resolves deterministic modTime.
+func collectExtractedPayload(pkg *ExtractedPackage, tmpStage string) ([]string, []string, map[string][]byte, time.Time, error) {
+	files := make([]string, 0, len(pkg.FileDigests))
+	dirSet := make(map[string]bool)
+	fileContents := make(map[string][]byte, len(pkg.FileDigests))
+	for rel := range pkg.FileDigests {
+		switch rel {
+		case "manifest.toml", "checksums.sha256", "signature.asc", "publisher.asc", "notarization.asc":
+			continue
+		}
+		files = append(files, rel)
+		raw, err := os.ReadFile(filepath.Join(tmpStage, filepath.FromSlash(rel))) // #nosec G304 -- extracted safe relative path
+		if err != nil {
+			return nil, nil, nil, time.Time{}, err
+		}
+		fileContents[rel] = raw
+		for d := filepath.ToSlash(filepath.Dir(filepath.FromSlash(rel))); d != "." && d != ""; d = filepath.ToSlash(filepath.Dir(filepath.FromSlash(d))) {
+			dirSet[d] = true
+		}
+	}
+	sort.Strings(files)
+	dirs := make([]string, 0, len(dirSet))
+	for d := range dirSet {
+		dirs = append(dirs, d)
+	}
+	sort.Strings(dirs)
+
+	modTime := time.Unix(0, 0).UTC()
+	if epochStr := os.Getenv("SOURCE_DATE_EPOCH"); epochStr != "" {
+		if sec, err := strconv.ParseInt(epochStr, 10, 64); err == nil {
+			modTime = time.Unix(sec, 0).UTC()
+		}
+	}
+	return files, dirs, fileContents, modTime, nil
+}
+
 // SignPackage signs (or re-signs) an existing .uni package archive deterministically.
 // If outPath is empty, uniPath is replaced atomically.
 func SignPackage(uniPath, outPath, signingKeyInput, passphrase string) (string, error) {
@@ -137,36 +173,9 @@ func SignPackage(uniPath, outPath, signingKeyInput, passphrase string) (string, 
 		return "", err
 	}
 
-	files := make([]string, 0, len(pkg.FileDigests))
-	dirSet := make(map[string]bool)
-	fileContents := make(map[string][]byte, len(pkg.FileDigests))
-	for rel := range pkg.FileDigests {
-		switch rel {
-		case "manifest.toml", "checksums.sha256", "signature.asc", "publisher.asc":
-			continue
-		}
-		files = append(files, rel)
-		raw, err := os.ReadFile(filepath.Join(tmpStage, filepath.FromSlash(rel))) // #nosec G304 -- extracted safe relative path
-		if err != nil {
-			return "", err
-		}
-		fileContents[rel] = raw
-		for d := filepath.ToSlash(filepath.Dir(filepath.FromSlash(rel))); d != "." && d != ""; d = filepath.ToSlash(filepath.Dir(filepath.FromSlash(d))) {
-			dirSet[d] = true
-		}
-	}
-	sort.Strings(files)
-	dirs := make([]string, 0, len(dirSet))
-	for d := range dirSet {
-		dirs = append(dirs, d)
-	}
-	sort.Strings(dirs)
-
-	modTime := time.Unix(0, 0).UTC()
-	if epochStr := os.Getenv("SOURCE_DATE_EPOCH"); epochStr != "" {
-		if sec, err := strconv.ParseInt(epochStr, 10, 64); err == nil {
-			modTime = time.Unix(sec, 0).UTC()
-		}
+	files, dirs, fileContents, modTime, err := collectExtractedPayload(pkg, tmpStage)
+	if err != nil {
+		return "", err
 	}
 
 	targetPath := outPath
@@ -174,7 +183,69 @@ func SignPackage(uniPath, outPath, signingKeyInput, passphrase string) (string, 
 		targetPath = uniPath
 	}
 	tmpOut := targetPath + ".tmp"
-	if err := writeDeterministicUni(tmpOut, pkg.ManifestRaw, pkg.ChecksumsRaw, sigBytes, pubBytes, dirs, files, fileContents, pkg.Manifest.Runtime.Main, tmpStage, modTime); err != nil {
+	if err := writeDeterministicUni(tmpOut, pkg.ManifestRaw, pkg.ChecksumsRaw, sigBytes, pubBytes, nil, dirs, files, fileContents, pkg.Manifest.Runtime.Main, tmpStage, modTime); err != nil {
+		_ = os.Remove(tmpOut)
+		return "", err
+	}
+	if err := os.Rename(tmpOut, targetPath); err != nil {
+		_ = os.Remove(tmpOut)
+		return "", err
+	}
+	return targetPath, nil
+}
+
+// NotarizePackage adds an official notarization.asc signature over checksums.sha256
+// while preserving the original developer signature.asc and publisher.asc.
+// If ticketOutPath is non-empty, only the detached notarization ticket is written.
+func NotarizePackage(uniPath, outPath, ticketOutPath, signingKeyInput, passphrase string) (string, error) {
+	tmpStage, err := os.MkdirTemp("", "unipkg-notarize-*")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(tmpStage)
+
+	pkg, err := ExtractSafe(uniPath, tmpStage, ArchiveLimits{})
+	if err != nil {
+		return "", err
+	}
+	if err := VerifyChecksums1To1(pkg.ChecksumsRaw, pkg.FileDigests); err != nil {
+		return "", err
+	}
+
+	// If developer signature and publisher key are present, ensure they are self-consistent before notarizing.
+	if len(pkg.SignatureRaw) > 0 && len(pkg.PublisherRaw) > 0 {
+		tv, err := VerifyPackageTrust(pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, TrustPolicy{})
+		if err != nil || tv.TrustLevel == TrustInvalid || tv.TrustLevel == TrustRevoked {
+			if err != nil {
+				return "", fmt.Errorf("developer signature validation failed before notarization: %w", err)
+			}
+			return "", fmt.Errorf("developer signature invalid (%s)", tv.TrustLevel)
+		}
+	}
+
+	notarizationBytes, _, err := signChecksums(pkg.ChecksumsRaw, signingKeyInput, passphrase)
+	if err != nil {
+		return "", err
+	}
+
+	if ticketOutPath != "" {
+		if err := os.WriteFile(ticketOutPath, notarizationBytes, 0o644); err != nil { // #nosec G306 -- detached public signature ticket
+			return "", err
+		}
+		return ticketOutPath, nil
+	}
+
+	files, dirs, fileContents, modTime, err := collectExtractedPayload(pkg, tmpStage)
+	if err != nil {
+		return "", err
+	}
+
+	targetPath := outPath
+	if targetPath == "" {
+		targetPath = uniPath
+	}
+	tmpOut := targetPath + ".tmp"
+	if err := writeDeterministicUni(tmpOut, pkg.ManifestRaw, pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, notarizationBytes, dirs, files, fileContents, pkg.Manifest.Runtime.Main, tmpStage, modTime); err != nil {
 		_ = os.Remove(tmpOut)
 		return "", err
 	}

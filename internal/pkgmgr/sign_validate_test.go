@@ -100,3 +100,81 @@ func TestValidateAndSignPackage(t *testing.T) {
 		t.Fatalf("expected error for container runtime without compose file")
 	}
 }
+
+func TestNotarizePackageAndTrustNotarized(t *testing.T) {
+	tmpDir := t.TempDir()
+	projDir := filepath.Join(tmpDir, "demo")
+	if err := InitScaffoldWithOptions(projDir, ScaffoldOptions{
+		Type: "static",
+		ID:   "com.example.notarize",
+		Name: "Notarize Test",
+	}); err != nil {
+		t.Fatalf("InitScaffoldWithOptions failed: %v", err)
+	}
+
+	devPub, devPriv, devFP, err := GenerateKeypair("Third Party Dev", "dev@example.com", "ed25519", 0, "")
+	if err != nil {
+		t.Fatalf("GenerateKeypair dev failed: %v", err)
+	}
+	officialPub, officialPriv, _, err := GenerateKeypair("SnowdreamTech Official", "official@snowdreamtech.com", "ed25519", 0, "")
+	if err != nil {
+		t.Fatalf("GenerateKeypair official failed: %v", err)
+	}
+
+	// Build and sign with developer key.
+	uniPath := filepath.Join(tmpDir, "app.uni")
+	if _, err := BuildPackage(projDir, uniPath, "", ""); err != nil {
+		t.Fatalf("BuildPackage failed: %v", err)
+	}
+	if _, err := SignPackage(uniPath, "", devPriv, ""); err != nil {
+		t.Fatalf("SignPackage failed: %v", err)
+	}
+
+	// Notarize with official key (preserving developer signature).
+	if _, err := NotarizePackage(uniPath, "", "", officialPriv, ""); err != nil {
+		t.Fatalf("NotarizePackage failed: %v", err)
+	}
+
+	// Export detached ticket only.
+	ticketPath := filepath.Join(tmpDir, "notarization.asc")
+	if _, err := NotarizePackage(uniPath, "", ticketPath, officialPriv, ""); err != nil {
+		t.Fatalf("NotarizePackage ticket-only failed: %v", err)
+	}
+	ticketRaw, err := os.ReadFile(ticketPath)
+	if err != nil || !strings.Contains(string(ticketRaw), "BEGIN PGP SIGNATURE") {
+		t.Fatalf("expected armored notarization.asc ticket, got err=%v", err)
+	}
+
+	// Verify with OfficialKeys only -> TrustNotarized, preserving developer identity & fingerprint.
+	ins, err := InspectPackage(uniPath, TrustPolicy{
+		OfficialKeys: []string{officialPub},
+	})
+	if err != nil {
+		t.Fatalf("InspectPackage failed: %v", err)
+	}
+	if ins.TrustLevel != TrustNotarized {
+		t.Fatalf("expected TrustNotarized, got %s (warnings=%v)", ins.TrustLevel, ins.Warnings)
+	}
+	if ins.PublisherFingerprint != devFP {
+		t.Fatalf("expected preserved developer fingerprint %s, got %s", devFP, ins.PublisherFingerprint)
+	}
+	if !strings.Contains(ins.PublisherIdentity, "Third Party Dev") {
+		t.Fatalf("expected preserved developer identity, got %q", ins.PublisherIdentity)
+	}
+	if !(TrustPolicy{}).IsInstallAllowed(TrustNotarized) {
+		t.Fatalf("expected TrustNotarized to be install-allowed")
+	}
+
+	// If developer key is revoked, notarized package must be rejected as TrustRevoked.
+	revokedIns, err := InspectPackage(uniPath, TrustPolicy{
+		OfficialKeys:           []string{officialPub},
+		RevokedKeyFingerprints: map[string]bool{devFP: true},
+	})
+	if err != nil {
+		t.Fatalf("InspectPackage revoked check failed: %v", err)
+	}
+	if revokedIns.TrustLevel != TrustRevoked {
+		t.Fatalf("expected TrustRevoked when developer key is revoked, got %s", revokedIns.TrustLevel)
+	}
+	_ = devPub
+}

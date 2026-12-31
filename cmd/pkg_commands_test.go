@@ -72,4 +72,40 @@ func TestPkgCLIWorkflow(t *testing.T) {
 	if err := rootCmd.Execute(); err != nil {
 		t.Fatalf("inspect failed: %v", err)
 	}
+
+	// 8. notarize with official key and verify via UNIHUB_PKG_OFFICIAL_KEYS
+	notaryDir := filepath.Join(tmpDir, "notary")
+	rootCmd.SetArgs([]string{"keygen", "--algo", "ed25519", "--name", "Official Notary", "--email", "notary@snowdreamtech.com", "--out-dir", notaryDir, "--passphrase", ""})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("notary keygen failed: %v", err)
+	}
+	notaryPubPath := filepath.Join(notaryDir, "publisher.pub.asc")
+	notaryPrivPath := filepath.Join(notaryDir, "publisher.key.asc")
+	notaryPubRaw, err := os.ReadFile(notaryPubPath)
+	if err != nil {
+		t.Fatalf("read notary pub failed: %v", err)
+	}
+
+	t.Setenv("UNIPKG_SIGN_KEY", notaryPrivPath)
+	t.Setenv("UNIPKG_SIGN_PASSPHRASE", "")
+	rootCmd.SetArgs([]string{"notarize", uniPath})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("notarize failed: %v", err)
+	}
+
+	ticketPath := filepath.Join(tmpDir, "notarization.asc")
+	rootCmd.SetArgs([]string{"notarize", uniPath, "--ticket-out", ticketPath})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("notarize --ticket-out failed: %v", err)
+	}
+	if _, err := os.Stat(ticketPath); err != nil {
+		t.Fatalf("expected ticket at %s: %v", ticketPath, err)
+	}
+
+	t.Setenv("UNIHUB_PKG_OFFICIAL_KEYS", string(notaryPubRaw))
+	verifyKeys = nil
+	rootCmd.SetArgs([]string{"verify", uniPath})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("verify notarized failed: %v", err)
+	}
 }

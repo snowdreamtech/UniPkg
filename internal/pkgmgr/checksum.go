@@ -20,6 +20,7 @@ var controlSignatureFiles = map[string]bool{
 	"checksums.sha256": true,
 	"signature.asc":    true,
 	"publisher.asc":    true,
+	"notarization.asc": true,
 }
 
 // ParseChecksums parses UTF-8 LF-delimited sha256sum lines (also supporting "<algo>:<hex>  <path>").

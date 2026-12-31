@@ -387,13 +387,13 @@ func BuildPackage(sourceDir, outPath, signingKeyPath, passphrase string) (string
 		}
 	}
 
-	if err := writeDeterministicUni(outPath, mBytes, checksumBytes, sigBytes, pubBytes, dirs, files, fileContents, m.Runtime.Main, sourceDir, modTime); err != nil {
+	if err := writeDeterministicUni(outPath, mBytes, checksumBytes, sigBytes, pubBytes, nil, dirs, files, fileContents, m.Runtime.Main, sourceDir, modTime); err != nil {
 		return "", err
 	}
 	return outPath, nil
 }
 
-func writeDeterministicUni(outPath string, manifestBytes, checksumsBytes, sigBytes, pubBytes []byte, dirs, files []string, fileContents map[string][]byte, runtimeMain, sourceDir string, modTime time.Time) error {
+func writeDeterministicUni(outPath string, manifestBytes, checksumsBytes, sigBytes, pubBytes, notarizationBytes []byte, dirs, files []string, fileContents map[string][]byte, runtimeMain, sourceDir string, modTime time.Time) error {
 	outFile, err := os.Create(outPath)
 	if err != nil {
 		return err
@@ -423,7 +423,7 @@ func writeDeterministicUni(outPath string, manifestBytes, checksumsBytes, sigByt
 		return nil
 	}
 
-	// Metadata-first ordering: [1] manifest.toml, [2] checksums.sha256, [3] signature.asc, [4] publisher.asc
+	// Metadata-first ordering: [1] manifest.toml, [2] checksums.sha256, [3] signature.asc, [4] publisher.asc, [4.5] notarization.asc
 	if err := writeMem("manifest.toml", manifestBytes, 0o644); err != nil {
 		return err
 	}
@@ -437,6 +437,11 @@ func writeDeterministicUni(outPath string, manifestBytes, checksumsBytes, sigByt
 	}
 	if len(pubBytes) > 0 {
 		if err := writeMem("publisher.asc", pubBytes, 0o644); err != nil {
+			return err
+		}
+	}
+	if len(notarizationBytes) > 0 {
+		if err := writeMem("notarization.asc", notarizationBytes, 0o644); err != nil {
 			return err
 		}
 	}
