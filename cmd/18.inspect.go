@@ -12,7 +12,10 @@ import (
 	"github.com/snowdreamtech/unipkg/internal/pkgmgr"
 )
 
-var inspectKeys []string
+var (
+	inspectKeys   []string
+	inspectTicket string
+)
 
 var inspectCmd = &cobra.Command{
 	Use:   "inspect <file.uni>",
@@ -23,7 +26,7 @@ var inspectCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		preview, err := pkgmgr.InspectPackage(args[0], policy)
+		preview, err := pkgmgr.InspectPackageWithTicket(args[0], inspectTicket, policy)
 		if err != nil {
 			return err
 		}
@@ -38,6 +41,7 @@ var inspectCmd = &cobra.Command{
 
 func init() {
 	inspectCmd.Flags().StringSliceVar(&inspectKeys, "trusted-key", nil, "armored PGP public key file path(s) to trust")
+	inspectCmd.Flags().StringVar(&inspectTicket, "ticket", "", "detached notarization.asc ticket file path")
 
 	rootCmd.AddCommand(inspectCmd)
 }

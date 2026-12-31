@@ -10,6 +10,11 @@ import (
 
 // InspectPackage validates a .uni package in a temporary staging directory and returns its metadata and trust status.
 func InspectPackage(uniPath string, policy TrustPolicy) (*InspectResult, error) {
+	return InspectPackageWithTicket(uniPath, "", policy)
+}
+
+// InspectPackageWithTicket validates a .uni package with an optional detached notarization ticket file.
+func InspectPackageWithTicket(uniPath, ticketPath string, policy TrustPolicy) (*InspectResult, error) {
 	tmpStage, err := os.MkdirTemp("", "unipkg-inspect-*")
 	if err != nil {
 		return nil, err
@@ -24,7 +29,16 @@ func InspectPackage(uniPath string, policy TrustPolicy) (*InspectResult, error) 
 		return nil, err
 	}
 
-	trust, trustErr := VerifyPackageTrustWithNotarization(pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, pkg.NotarizationRaw, policy)
+	notarizationRaw := pkg.NotarizationRaw
+	if ticketPath != "" {
+		raw, err := os.ReadFile(ticketPath) // #nosec G304 -- user-provided notarization ticket path
+		if err != nil {
+			return nil, err
+		}
+		notarizationRaw = raw
+	}
+
+	trust, trustErr := VerifyPackageTrustWithNotarization(pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, notarizationRaw, policy)
 	if trustErr != nil && trust == nil {
 		return nil, trustErr
 	}

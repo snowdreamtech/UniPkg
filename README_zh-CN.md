@@ -78,9 +78,10 @@ pip install snowdreamtech-unipkg
 - `unipkg build [dir]`: 确定性构建 `.uni` 压缩包，生成 `checksums.sha256` 并支持可选 PGP 签名（`-o`、`--sign-key`、`--passphrase`）
 - `unipkg sign <file.uni>`: 对已有 `.uni` 包进行独立签名或重签（`-o`、`--sign-key`、`--passphrase`）
 - `unipkg notarize <file.uni>`: 使用官方/公证私钥对 `.uni` 包补签 `notarization.asc` 公证票据，同时保留原作者 `signature.asc`（`-o`、`--ticket-out`、`--sign-key`、`--passphrase`）
-- `unipkg verify <file.uni>`: 校验 `.uni` 包安全性、清单规范、1:1 校验和与 PGP 签名（`--trusted-key`、`--allow-untrusted`）
-- `unipkg inspect <file.uni>`: 以 JSON 格式检视 `.uni` 包元数据、权限声明与信任状态
+- `unipkg verify <file.uni>`: 校验 `.uni` 包安全性、清单规范、1:1 校验和与 PGP 签名（`--trusted-key`、`--ticket`、`--allow-untrusted`）
+- `unipkg inspect <file.uni>`: 以 JSON 格式检视 `.uni` 包元数据、权限声明与信任状态（`--trusted-key`、`--ticket`）
 - `unipkg keygen`: 跨平台生成 PGP 密钥对（`--algo ed25519|rsa`、`--bits`、`--name`、`--email`、`--out-dir`、`--passphrase`）
+- `unipkg key info <key.asc>`: 查看 Armored PGP 公钥或私钥的指纹、身份与加密状态（支持 `--json`）
 
 **打包与签名示例（适配 CI/CD 环境变量）：**
 

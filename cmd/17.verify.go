@@ -15,6 +15,7 @@ import (
 var (
 	verifyUntrusted bool
 	verifyKeys      []string
+	verifyTicket    string
 )
 
 var verifyCmd = &cobra.Command{
@@ -39,7 +40,15 @@ var verifyCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		trust, err := pkgmgr.VerifyPackageTrustWithNotarization(pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, pkg.NotarizationRaw, policy)
+		notarizationRaw := pkg.NotarizationRaw
+		if verifyTicket != "" {
+			raw, err := os.ReadFile(verifyTicket) // #nosec G304 -- user-provided notarization ticket path
+			if err != nil {
+				return fmt.Errorf("read notarization ticket %s: %w", verifyTicket, err)
+			}
+			notarizationRaw = raw
+		}
+		trust, err := pkgmgr.VerifyPackageTrustWithNotarization(pkg.ChecksumsRaw, pkg.SignatureRaw, pkg.PublisherRaw, notarizationRaw, policy)
 		if err != nil {
 			return err
 		}
@@ -52,6 +61,7 @@ var verifyCmd = &cobra.Command{
 func init() {
 	verifyCmd.Flags().BoolVar(&verifyUntrusted, "allow-untrusted", false, "allow unsigned or untrusted .uni packages")
 	verifyCmd.Flags().StringSliceVar(&verifyKeys, "trusted-key", nil, "armored PGP public key file path(s) to trust")
+	verifyCmd.Flags().StringVar(&verifyTicket, "ticket", "", "detached notarization.asc ticket file path")
 
 	rootCmd.AddCommand(verifyCmd)
 }

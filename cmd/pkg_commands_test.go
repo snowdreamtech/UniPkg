@@ -108,4 +108,38 @@ func TestPkgCLIWorkflow(t *testing.T) {
 	if err := rootCmd.Execute(); err != nil {
 		t.Fatalf("verify notarized failed: %v", err)
 	}
+
+	// 9. verify & inspect with detached --ticket on a freshly signed (un-notarized) archive
+	rootCmd.SetArgs([]string{"build", projDir, "-o", uniPath})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("rebuild failed: %v", err)
+	}
+	t.Setenv("UNIPKG_SIGN_KEY", privPath)
+	t.Setenv("UNIPKG_SIGN_PASSPHRASE", "clipass")
+	rootCmd.SetArgs([]string{"sign", uniPath})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("resign failed: %v", err)
+	}
+	rootCmd.SetArgs([]string{"verify", uniPath, "--ticket", ticketPath})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("verify --ticket failed: %v", err)
+	}
+	verifyTicket = ""
+	rootCmd.SetArgs([]string{"inspect", uniPath, "--ticket", ticketPath})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("inspect --ticket failed: %v", err)
+	}
+	inspectTicket = ""
+
+	// 10. key info (public + encrypted private)
+	rootCmd.SetArgs([]string{"key", "info", pubPath})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("key info public failed: %v", err)
+	}
+	jsonOutput = true
+	rootCmd.SetArgs([]string{"key", "info", privPath})
+	if err := rootCmd.Execute(); err != nil {
+		t.Fatalf("key info private --json failed: %v", err)
+	}
+	jsonOutput = false
 }

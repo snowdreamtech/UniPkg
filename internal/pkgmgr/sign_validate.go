@@ -18,6 +18,41 @@ import (
 	"github.com/snowdreamtech/unipkg/pkg/manifest"
 )
 
+// KeyInfo summarizes an ASCII-armored PGP public or private key file.
+type KeyInfo struct {
+	Fingerprint string `json:"fingerprint"`
+	Identity    string `json:"identity,omitempty"`
+	IsPrivate   bool   `json:"is_private"`
+	IsEncrypted bool   `json:"is_encrypted,omitempty"`
+}
+
+// InspectPGPKey parses an armored PGP public or private key file and returns its metadata.
+func InspectPGPKey(keyPath string) (*KeyInfo, error) {
+	raw, err := os.ReadFile(keyPath) // #nosec G304 -- user-provided key path
+	if err != nil {
+		return nil, err
+	}
+	trimmed := strings.TrimSpace(string(raw))
+	if trimmed == "" {
+		return nil, errors.New("empty PGP key file")
+	}
+	key, err := crypto.NewKeyFromArmored(trimmed)
+	if err != nil {
+		return nil, fmt.Errorf("invalid armored PGP key: %w", err)
+	}
+	info := &KeyInfo{
+		Fingerprint: strings.ToUpper(key.GetFingerprint()),
+		Identity:    extractPrimaryUserID(key),
+		IsPrivate:   key.IsPrivate(),
+	}
+	if key.IsPrivate() {
+		if locked, lErr := key.IsLocked(); lErr == nil {
+			info.IsEncrypted = locked
+		}
+	}
+	return info, nil
+}
+
 // ValidateResult summarizes static validation of a .uni package source directory.
 type ValidateResult struct {
 	ID          string   `json:"id"`
