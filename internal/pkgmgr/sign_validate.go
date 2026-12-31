@@ -240,3 +240,35 @@ func ValidateProject(sourceDir string) (*ValidateResult, error) {
 		Warnings:    warnings,
 	}, nil
 }
+
+// ResolveSigningCredentials resolves signing key and passphrase from flags with env fallbacks.
+func ResolveSigningCredentials(flagKey, flagPass string) (string, string) {
+	key := flagKey
+	if key == "" {
+		key = os.Getenv("UNIPKG_SIGN_KEY")
+	}
+	pass := flagPass
+	if pass == "" {
+		pass = os.Getenv("UNIPKG_SIGN_PASSPHRASE")
+	}
+	return key, pass
+}
+
+// LoadTrustPolicy builds a TrustPolicy from user-supplied public key files and built-in defaults.
+func LoadTrustPolicy(keyPaths []string, allowUntrusted bool) (TrustPolicy, error) {
+	var trustedKeys []string
+	for _, kp := range keyPaths {
+		raw, err := os.ReadFile(kp) // #nosec G304 -- user-provided public key path
+		if err != nil {
+			return TrustPolicy{}, fmt.Errorf("read trusted key %s: %w", kp, err)
+		}
+		trustedKeys = append(trustedKeys, string(raw))
+	}
+	return TrustPolicy{
+		OfficialKeys:           DefaultOfficialKeys(),
+		TrustedKeys:            trustedKeys,
+		RevokedKeyFingerprints: DefaultRevokedKeyFingerprints(),
+		DeveloperMode:          allowUntrusted,
+		AllowUntrustedPackages: allowUntrusted,
+	}, nil
+}
