@@ -11,8 +11,8 @@ import (
 	"github.com/pterm/pterm"
 	"github.com/spf13/cobra"
 
-	"github.com/snowdreamtech/unigo/internal/config"
-	"github.com/snowdreamtech/unigo/internal/logger"
+	"github.com/snowdreamtech/unipkg/internal/config"
+	"github.com/snowdreamtech/unipkg/internal/logger"
 )
 
 func init() {
@@ -27,7 +27,7 @@ func init() {
 var configCmd = &cobra.Command{
 	Use:   "config",
 	Short: "Manage configuration",
-	Long:  "Query or modify the UniGo configuration settings stored in unigo.toml.",
+	Long:  "Query or modify the UniPkg configuration settings stored in unipkg.toml.",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return configListCmd.RunE(cmd, args)
 	},

@@ -1,0 +1,16 @@
+spec_version = "1.0"
+
+[metadata]
+id = "com.example.sites.plugin.cloudflare-dns"
+type = "plugin"
+name = "Cloudflare DNS Provider"
+version = "1.0.0"
+
+[host]
+app = "unihub.app.sites"
+
+[engines]
+unihub = ">=1.0.0"
+
+[runtime]
+type = "static"

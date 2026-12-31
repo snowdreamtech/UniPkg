@@ -11,13 +11,13 @@ import (
 
 func TestGet(t *testing.T) {
 	// Setup
-	t.Setenv("UNIGO_TEST_KEY_1", "val1")
+	t.Setenv("UNIPKG_TEST_KEY_1", "val1")
 
 	t.Setenv("MISE_TEST_KEY_2", "val2")
 
 	t.Setenv("TEST_KEY_3", "val3")
 
-	t.Setenv("UNIGO_TEST_KEY_4", "val4_unigo")
+	t.Setenv("UNIPKG_TEST_KEY_4", "val4_unipkg")
 	t.Setenv("MISE_TEST_KEY_4", "val4_mise")
 	t.Setenv("TEST_KEY_4", "val4_raw")
 
@@ -28,7 +28,7 @@ func TestGet(t *testing.T) {
 		{"TEST_KEY_1", "val1"},
 		{"TEST_KEY_2", "val2"},
 		{"TEST_KEY_3", "val3"},
-		{"TEST_KEY_4", "val4_unigo"},
+		{"TEST_KEY_4", "val4_unipkg"},
 		{"TEST_KEY_NONEXISTENT", ""},
 		{"PATH", os.Getenv("PATH")},
 	}
@@ -134,47 +134,47 @@ func TestDirFunctions(t *testing.T) {
 
 func TestGet_Validation(t *testing.T) {
 	// GITHUB_PROXY validation
-	t.Setenv("UNIGO_GITHUB_PROXY", "ftp://invalid-url")
+	t.Setenv("UNIPKG_GITHUB_PROXY", "ftp://invalid-url")
 	if Get("GITHUB_PROXY") != "" {
 		t.Errorf("expected empty string for invalid GITHUB_PROXY, got %q", Get("GITHUB_PROXY"))
 	}
-	t.Setenv("UNIGO_GITHUB_PROXY", "https://valid.proxy.com/")
+	t.Setenv("UNIPKG_GITHUB_PROXY", "https://valid.proxy.com/")
 	if Get("GITHUB_PROXY") != "https://valid.proxy.com/" {
 		t.Errorf("expected valid GITHUB_PROXY to pass, got %q", Get("GITHUB_PROXY"))
 	}
-	t.Setenv("UNIGO_GITHUB_PROXY", "direct")
+	t.Setenv("UNIPKG_GITHUB_PROXY", "direct")
 	if Get("GITHUB_PROXY") != "direct" {
 		t.Errorf("expected direct GITHUB_PROXY to pass, got %q", Get("GITHUB_PROXY"))
 	}
 
 	// JOBS validation
-	t.Setenv("UNIGO_JOBS", "invalid")
+	t.Setenv("UNIPKG_JOBS", "invalid")
 	if Get("JOBS") != "" {
 		t.Errorf("expected empty string for non-numeric JOBS")
 	}
-	t.Setenv("UNIGO_JOBS", "0")
+	t.Setenv("UNIPKG_JOBS", "0")
 	if Get("JOBS") != "" {
 		t.Errorf("expected empty string for JOBS < 1")
 	}
-	t.Setenv("UNIGO_JOBS", "999")
+	t.Setenv("UNIPKG_JOBS", "999")
 	if Get("JOBS") != "" {
 		t.Errorf("expected empty string for JOBS > 256")
 	}
-	t.Setenv("UNIGO_JOBS", "8")
+	t.Setenv("UNIPKG_JOBS", "8")
 	if Get("JOBS") != "8" {
 		t.Errorf("expected valid JOBS to pass, got %q", Get("JOBS"))
 	}
 
 	// HTTP2 validation
-	t.Setenv("UNIGO_HTTP2", "2")
+	t.Setenv("UNIPKG_HTTP2", "2")
 	if Get("HTTP2") != "" {
 		t.Errorf("expected empty string for HTTP2 other than 0 or 1")
 	}
-	t.Setenv("UNIGO_HTTP2", "0")
+	t.Setenv("UNIPKG_HTTP2", "0")
 	if Get("HTTP2") != "0" {
 		t.Errorf("expected HTTP2=0 to pass")
 	}
-	t.Setenv("UNIGO_HTTP2", "1")
+	t.Setenv("UNIPKG_HTTP2", "1")
 	if Get("HTTP2") != "1" {
 		t.Errorf("expected HTTP2=1 to pass")
 	}

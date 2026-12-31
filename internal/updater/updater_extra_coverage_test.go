@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/snowdreamtech/unigo/internal/env"
-	pkgHttp "github.com/snowdreamtech/unigo/internal/http"
+	"github.com/snowdreamtech/unipkg/internal/env"
+	pkgHttp "github.com/snowdreamtech/unipkg/internal/http"
 )
 
 type customTransport struct {
@@ -32,7 +32,7 @@ func (t *customTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func TestFetchLatestReleaseInfo_Success(t *testing.T) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		assert.Equal(t, "/repos/snowdreamtech/UniGo/releases/latest", r.URL.Path)
+		assert.Equal(t, "/repos/snowdreamtech/UniPkg/releases/latest", r.URL.Path)
 		assert.Equal(t, "application/vnd.github.v3+json", r.Header.Get("Accept"))
 
 		info := ReleaseInfo{
@@ -115,7 +115,7 @@ func TestFetchLatestReleaseInfo_Timeout(t *testing.T) {
 }
 
 func TestClearCache(t *testing.T) {
-	t.Setenv("UNIGO_DATA_DIR", t.TempDir())
+	t.Setenv("UNIPKG_DATA_DIR", t.TempDir())
 
 	// write something to cache first
 	cache := UpdateCache{LatestVersion: "v1.2.3"}
@@ -130,7 +130,7 @@ func TestClearCache(t *testing.T) {
 }
 
 func TestCheckUpdateAsync(t *testing.T) {
-	t.Setenv("UNIGO_DATA_DIR", t.TempDir())
+	t.Setenv("UNIPKG_DATA_DIR", t.TempDir())
 
 	// Make silent to return early
 	env.Silent = true

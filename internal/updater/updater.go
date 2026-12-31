@@ -18,13 +18,13 @@ import (
 	"github.com/mattn/go-isatty"
 	"github.com/pterm/pterm"
 
-	"github.com/snowdreamtech/unigo/internal/env"
-	pkgHttp "github.com/snowdreamtech/unigo/internal/http"
-	"github.com/snowdreamtech/unigo/internal/version"
+	"github.com/snowdreamtech/unipkg/internal/env"
+	pkgHttp "github.com/snowdreamtech/unipkg/internal/http"
+	"github.com/snowdreamtech/unipkg/internal/version"
 )
 
 const (
-	githubAPIURL = "https://api.github.com/repos/snowdreamtech/UniGo/releases/latest"
+	githubAPIURL = "https://api.github.com/repos/snowdreamtech/UniPkg/releases/latest"
 	cacheFile    = "update-cache.json"
 	checkPeriod  = 24 * time.Hour
 	promptPeriod = 24 * time.Hour
@@ -242,8 +242,8 @@ func PromptIfAvailable(currentVersion, cmdName string) {
 	}
 
 	// Print prompt to Stderr
-	pterm.Warning.Printf("unigo version %s available\n", cache.LatestVersion)
-	pterm.Warning.Printf("To update, run `unigo self-update`\n")
+	pterm.Warning.Printf("unipkg version %s available\n", cache.LatestVersion)
+	pterm.Warning.Printf("To update, run `unipkg self-update`\n")
 
 	// Update prompt time
 	cache.LastPrompted = time.Now()

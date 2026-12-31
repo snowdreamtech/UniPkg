@@ -1,0 +1,77 @@
+spec_version = "1.0.0"
+
+[metadata]
+id = "com.example.sites.plugin.acme-pro"
+type = "plugin"
+name = "ACME Pro DNS Adapter"
+version = "1.1.0"
+description = "Extended DNS-01 challenge adapter plugin for Site Manager"
+category = "system"
+subcategory = "network"
+keywords = ["acme", "ssl", "dns", "tls"]
+author = "Example Security"
+license = "MIT"
+homepage = "https://example.com/acme-pro"
+min_upgrade_version = "1.0.0"
+
+[metadata.i18n.zh-CN]
+name = "ACME Pro DNS 适配器"
+description = "为网站管理扩展多云 DNS-01 证书签发能力"
+
+[host]
+app = "unihub.app.sites"
+min_version = ">=1.0.0"
+max_version = "<2.0.0"
+slots = ["ssl_provider", "settings_tab"]
+
+[engines]
+unihub = ">=1.0.0"
+
+[permissions]
+required = ["network:internet"]
+optional = ["notify:send"]
+
+[permissions.reasons]
+"network:internet" = "Call DNS provider APIs to create TXT records for ACME verification"
+"notify:send" = "Send certificate renewal alerts"
+
+[permissions.reasons.i18n.zh-CN]
+"network:internet" = "调用 DNS 服务商接口创建 TXT 记录以完成证书签发"
+"notify:send" = "证书自动续签完成或失败时发送通知"
+
+[lifecycle]
+mode = "foreground"
+close_action = "destroy"
+autostart = false
+
+[runtime]
+type = "process"
+platforms = ["linux/amd64", "linux/arm64"]
+main = "bin/acme-pro-plugin"
+args = ["--port", "{{PORT}}"]
+port_env = "PORT"
+data_dir_env = "UNIHUB_DATA_DIR"
+health_path = "/healthz"
+startup_timeout_sec = 10
+stop_timeout_sec = 5
+
+[runtime.env]
+PLUGIN_HMAC_KEY = "{{RANDOM_HEX_32}}"
+
+[configuration.dns_provider]
+type = "select"
+label = "DNS Provider"
+default = "cloudflare"
+options = ["cloudflare", "alidns", "route53"]
+order = 10
+group = "provider"
+restart_required = false
+
+[configuration.api_token]
+type = "string"
+label = "Provider API Token"
+default = ""
+secret = true
+order = 20
+group = "provider"
+restart_required = false

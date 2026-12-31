@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/snowdreamtech/unigo/internal/download"
+	"github.com/snowdreamtech/unipkg/internal/download"
 )
 
 // TestHTTPDownloader_VerifyChecksum_OpenError verifies error handling when the file cannot be read.
@@ -55,7 +55,7 @@ func TestHTTPDownloader_Download_ContextCancelled(t *testing.T) {
 // TestHTTPDownloader_VerifyGPGSignature_FullFailure verifies the end-to-end execution of signature check which fails at CheckDetachedSignature.
 func TestHTTPDownloader_VerifyGPGSignature_FullFailure(t *testing.T) {
 	tmpDir := t.TempDir()
-	t.Setenv("UNIGO_DATA_DIR", tmpDir)
+	t.Setenv("UNIPKG_DATA_DIR", tmpDir)
 
 	keyringPath := filepath.Join(tmpDir, "keyring.gpg")
 	// Must be a valid empty keyring to pass openpgp.ReadKeyRing.

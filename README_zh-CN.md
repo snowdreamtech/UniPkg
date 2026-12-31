@@ -1,44 +1,43 @@
-# UniGo
+# UniPkg
 
-[![CI 流水线](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniGo/ci.yml?branch=main&label=CI%20Pipeline)](https://github.com/snowdreamtech/UniGo/actions/workflows/ci.yml)
-[![CD 自动化发布](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniGo/cd.yml?branch=main&label=CD%20Pipeline)](https://github.com/snowdreamtech/UniGo/actions/workflows/cd.yml)
-[![CodeQL 审计](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniGo/codeql.yml?branch=main&label=CodeQL&logo=github)](https://github.com/snowdreamtech/UniGo/actions/workflows/codeql.yml)
-[![跨平台验证](https://img.shields.io/badge/Verified-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://github.com/snowdreamtech/UniGo/actions/workflows/ci.yml)
-[![安全审计](https://img.shields.io/badge/Security-Zizmor%20%7C%20Trivy%20%7C%20Gitleaks-brightgreen)](https://github.com/snowdreamtech/UniGo/actions/workflows/ci.yml)
-[![SBOM 背书](https://img.shields.io/badge/SBOM-Available-success)](https://github.com/snowdreamtech/UniGo/releases/latest)
+[![CI 流水线](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniPkg/ci.yml?branch=main&label=CI%20Pipeline)](https://github.com/snowdreamtech/UniPkg/actions/workflows/ci.yml)
+[![CD 自动化发布](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniPkg/cd.yml?branch=main&label=CD%20Pipeline)](https://github.com/snowdreamtech/UniPkg/actions/workflows/cd.yml)
+[![CodeQL 审计](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniPkg/codeql.yml?branch=main&label=CodeQL&logo=github)](https://github.com/snowdreamtech/UniPkg/actions/workflows/codeql.yml)
+[![跨平台验证](https://img.shields.io/badge/Verified-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://github.com/snowdreamtech/UniPkg/actions/workflows/ci.yml)
+[![安全审计](https://img.shields.io/badge/Security-Zizmor%20%7C%20Trivy%20%7C%20Gitleaks-brightgreen)](https://github.com/snowdreamtech/UniPkg/actions/workflows/ci.yml)
+[![SBOM 背书](https://img.shields.io/badge/SBOM-Available-success)](https://github.com/snowdreamtech/UniPkg/releases/latest)
 [![许可证: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/MIT)
-[![最新发布](https://img.shields.io/github/v/release/snowdreamtech/UniGo?logo=github&sort=semver)](https://github.com/snowdreamtech/UniGo/releases/latest)
-[![Dependabot 已启用](https://img.shields.io/badge/Dependabot-Enabled-brightgreen?logo=dependabot)](https://github.com/snowdreamtech/UniGo/blob/main/.github/dependabot.yml)
+[![最新发布](https://img.shields.io/github/v/release/snowdreamtech/UniPkg?logo=github&sort=semver)](https://github.com/snowdreamtech/UniPkg/releases/latest)
+[![Dependabot 已启用](https://img.shields.io/badge/Dependabot-Enabled-brightgreen?logo=dependabot)](https://github.com/snowdreamtech/UniPkg/blob/main/.github/dependabot.yml)
 [![pre-commit 已启用](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit)
-[![GitHub Stars](https://img.shields.io/github/stars/snowdreamtech/UniGo?style=social)](https://github.com/snowdreamtech/UniGo)
-[![GitHub Issues](https://img.shields.io/github/issues/snowdreamtech/UniGo)](https://github.com/snowdreamtech/UniGo/issues)
-[![代码规模](https://img.shields.io/github/languages/code-size/snowdreamtech/UniGo)](https://github.com/snowdreamtech/UniGo)
+[![GitHub Stars](https://img.shields.io/github/stars/snowdreamtech/UniPkg?style=social)](https://github.com/snowdreamtech/UniPkg)
+[![GitHub Issues](https://img.shields.io/github/issues/snowdreamtech/UniPkg)](https://github.com/snowdreamtech/UniPkg/issues)
+[![代码规模](https://img.shields.io/github/languages/code-size/snowdreamtech/UniPkg)](https://github.com/snowdreamtech/UniPkg)
 
 [English](README.md) | [简体中文](README_zh-CN.md)
 
-UniGo 是一个快速、灵活且企业级的 Golang CLI 模板，深受 UniRTM 和 helloworld 的启发。它为构建现代 Go 命令行应用程序提供了一个坚实的基础，内置了精美的终端输出、结构化日志、缓存管理机制以及全套的 CI/CD 流水线。
+UniPkg (`unipkg`) 是面向 UniHub 生态的官方 `.uni` 扩展包 CLI 工具链，专注于项目脚手架生成、确定性打包、PGP 签名、元数据检视与完整性校验。
 
 ## 🌟 特性
 
-- **现代 CLI 架构**：基于 Go 1.24+ 和 Cobra 构建，提供结构化且易于扩展的命令行框架。
-- **精美输出**：使用 `pterm` 实现丰富、多彩且交互友好的终端输出效果。
-- **结构化日志**：内置对 Go 标准库 `slog` 的支持，提供高性能的结构化日志记录。
-- **丰富的内置工具**：自带 `doctor`、`self-update`、`cache`、`config` 和 `license` 等实用命令。
-- **三重保证质量**：通过 IDE 实时检查、Pre-commit 本地拦截和 GitHub Actions 远端全量审计，构建 100% 代码纯净度防线。
+- **项目脚手架（`unipkg init`）**：一键生成符合规范的 `static`、`process`、`container` 和 `plugin` 类型 `.uni` 扩展包模板（支持 `--with-bridge` 主题同步样板）。
+- **确定性打包（`unipkg build`）**：生成确定性 `.uni` 压缩包，自动生成 `checksums.sha256` 校验清单，并支持使用 PGP 私钥签名（`signature.asc` / `publisher.asc`）。
+- **安全与信任校验（`unipkg verify`）**：校验压缩包安全性（路径穿越、符号链接、SVG XSS 等拦截）、1:1 校验和一致性、`manifest.toml` 规范与 PGP 信任链。
+- **元数据检视（`unipkg inspect`）**：以 JSON 格式输出 `.uni` 包的元数据、权限声明、信任状态与清单详情。
+- **密钥生成（`unipkg keygen`）**：快速生成用于 `.uni` 包签名的 RSA-2048 PGP 密钥对（`publisher.pub.asc` / `publisher.key.asc`）。
 - **跨平台就绪**：在 macOS、Linux 和 Windows 上均可无缝运行。
 
 ## 🏗️ 架构与设计
 
 ### 概览
 
-UniGo 旨在解决每次启动新的 Go CLI 项目时遇到的模板化和重复配置问题。它提供了开箱即用的标准开发环境、架构模式和自动化流水线。
+UniPkg 从 UniHub 的 `.uni` 打包引擎拆分而来，基于 UniGo CLI 基础框架构建，专注于 `.uni` 生态包的开发、构建与发布流程。
 
 ### 核心组件
 
-- **CLI 框架**：使用 `spf13/cobra` 和 `spf13/viper` 进行强大的命令解析和配置管理。
-- **UI 与 日志**：集成了 `pterm` 作为 UI 组件，并使用 `slog` 进行结构化的事件记录。
-- **数据库与缓存**：由 SQLite 驱动 (通过 `modernc.org/sqlite`)，支持本地缓存和事务性数据存储。
-- **任务编排**：内置了 `UniRTM` 配置，用于管理本地开发工作流（lint、test、verify）。
+- **清单解析与校验（`pkg/manifest`）**：解析并校验符合 `.uni` 包规范的 `manifest.toml`（支持 `static`、`process`、`container`、`plugin`）。
+- **打包与验证引擎（`internal/pkgmgr`）**：负责确定性 `.uni` 归档构建、安全解压、1:1 SHA-256 校验、PGP 签名与信任吊销校验。
+- **CLI 与配套工具（`cmd/`）**：基于 Cobra 提供 `init`、`build`、`verify`、`inspect`、`keygen` 命令，并保留 `doctor`、`self-update`、`config`、`completion` 等实用命令。
 
 ## 📖 使用指南
 
@@ -53,13 +52,13 @@ UniGo 旨在解决每次启动新的 Go CLI 项目时遇到的模板化和重复
 **通过 NPM 安装**:
 
 ```sh-session
-npm install -g @snowdreamtech/unigo
+npm install -g @snowdreamtech/unipkg
 ```
 
 **通过 PyPI 安装**:
 
 ```sh-session
-pip install snowdreamtech-unigo
+pip install snowdreamtech-unipkg
 ```
 
 ### 快速开始
@@ -68,16 +67,16 @@ pip install snowdreamtech-unigo
 2. **初始化**：`unirtm run setup`（引导安装核心工具与钩子）。
 3. **安装依赖**：`unirtm run install`（安装项目依赖）。
 4. **验证**：`unirtm run verify`（确保所有代码检查通过）。
-5. **构建**：`go build -o unigo main.go`
+5. **构建**：`go build -o unipkg main.go`
 
 ### 可用命令
 
-- `unigo version`: 打印版本号
-- `unigo doctor`: 检查系统健康状况并诊断问题
-- `unigo self-update`: 更新到最新版本
-- `unigo cache`: 管理本地缓存
-- `unigo config`: 管理配置
-- `unigo license`: 管理源代码文件中的版权许可头
+- `unipkg version`: 打印版本号
+- `unipkg doctor`: 检查系统健康状况并诊断问题
+- `unipkg self-update`: 更新到最新版本
+- `unipkg cache`: 管理本地缓存
+- `unipkg config`: 管理配置
+- `unipkg license`: 管理源代码文件中的版权许可头
 
 ## 🛠️ 运维指南
 
@@ -89,7 +88,7 @@ pip install snowdreamtech-unigo
 ### 故障排除
 
 - **问题**: `unirtm run verify` 报测试失败。
-  - **解决方案**: 确保代码通过所有 Go 单元测试。UniGo 会执行严格的代码覆盖率和竞态条件 (race) 检查。
+  - **解决方案**: 确保代码通过所有 Go 单元测试。UniPkg 会执行严格的代码覆盖率和竞态条件 (race) 检查。
 - **问题**: Pre-commit 钩子报错。
   - **解决方案**: 许多钩子（如代码格式化）会自动修复问题。将修改后的文件重新 `git add` 并再次提交即可。
 
@@ -105,8 +104,8 @@ pip install snowdreamtech-unigo
 ### 本地开发设置
 
 ```bash
-git clone https://github.com/snowdreamtech/UniGo.git
-cd UniGo
+git clone https://github.com/snowdreamtech/UniPkg.git
+cd UniPkg
 unirtm run setup
 unirtm run install
 ```
@@ -134,4 +133,4 @@ unirtm run install
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/image?repos=snowdreamtech/UniGo&type=date&legend=top-left)](https://www.star-history.com/?repos=snowdreamtech%2FUniGo&type=date&legend=top-left)
+[![Star History Chart](https://api.star-history.com/image?repos=snowdreamtech/UniPkg&type=date&legend=top-left)](https://www.star-history.com/?repos=snowdreamtech%2FUniPkg&type=date&legend=top-left)

@@ -1,0 +1,103 @@
+spec_version = "1.0.0"
+
+[metadata]
+id = "com.example.immich-lite"
+type = "app"
+name = "Photo Vault"
+version = "1.4.2"
+description = "Private photo and video management stack with AI indexing"
+category = "media"
+subcategory = "photos"
+keywords = ["photo", "gallery", "ai", "album"]
+author = "Example Media Labs"
+license = "Apache-2.0"
+homepage = "https://example.com/photo-vault"
+min_upgrade_version = "1.2.0"
+
+[metadata.i18n.zh-CN]
+name = "私有相册"
+description = "支持本地智能检索与多端同步的私有照片视频管理栈"
+
+[engines]
+unihub = ">=1.0.0"
+
+[database]
+mode = "isolated"
+
+[permissions]
+required = ["vfs:read", "network:lan"]
+optional = ["vfs:write", "network:internet", "notify:send"]
+
+[permissions.reasons]
+"vfs:read" = "Scan user-authorized photo folders for indexing"
+"network:lan" = "Allow mobile companion apps on the local network to upload photos"
+"vfs:write" = "Organize and export albums into user-authorized folders"
+"network:internet" = "Fetch reverse-geocoding metadata for photo locations"
+"notify:send" = "Notify when large album imports finish"
+
+[permissions.reasons.i18n.zh-CN]
+"vfs:read" = "扫描用户授权的照片目录以建立索引"
+"network:lan" = "允许局域网内的手机端同步上传照片"
+"vfs:write" = "整理或导出相册到用户授权的目录"
+"network:internet" = "联网解析照片拍摄地点的逆地理编码信息"
+"notify:send" = "大型相册导入完成时发送通知"
+
+[lifecycle]
+mode = "service"
+close_action = "hide"
+autostart = true
+keep_alive_ui = false
+single_instance = true
+
+[associations]
+mime_types = ["image/*", "video/*"]
+extensions = [".jpg", ".jpeg", ".png", ".heic", ".mp4"]
+accepts_directory = true
+priority = 40
+
+[runtime]
+type = "container"
+platforms = ["linux/amd64", "linux/arm64"]
+service = "web"
+port = 2283
+strip_prefix = true
+health_path = "/api/server/ping"
+startup_timeout_sec = 45
+stop_timeout_sec = 20
+
+[runtime.env]
+TZ = "Asia/Shanghai"
+IMMICH_SESSION_SECRET = "{{RANDOM_HEX_32}}"
+REDIS_PASSWORD = "{{RANDOM_BASE64_32}}"
+
+[runtime.resources]
+memory_mb = 2048
+cpus = 2.0
+
+[licensing]
+mode = "none"
+
+[window]
+default_width = 1280
+default_height = 820
+resizable = true
+maximized = true
+
+[configuration.ai_indexing]
+type = "boolean"
+label = "Enable Local AI Indexing"
+default = true
+description = "Extract embeddings for semantic photo search"
+order = 10
+group = "ai"
+restart_required = true
+
+[configuration.thumb_quality]
+type = "number"
+label = "Thumbnail JPEG Quality"
+default = 85
+min = 50
+max = 100
+order = 20
+group = "storage"
+restart_required = false

@@ -1,0 +1,14 @@
+spec_version = "1.0"
+
+[metadata]
+id = "com.example.sudoku"
+type = "app"
+name = "Sudoku"
+version = "1.0.0"
+category = "games"
+
+[engines]
+unihub = ">=1.0.0"
+
+[runtime]
+type = "static"

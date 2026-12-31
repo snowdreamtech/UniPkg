@@ -19,8 +19,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/snowdreamtech/unigo/internal/download"
-	"github.com/snowdreamtech/unigo/internal/errors"
+	"github.com/snowdreamtech/unipkg/internal/download"
+	"github.com/snowdreamtech/unipkg/internal/errors"
 )
 
 // TestHTTPDownloader_NewHTTPDownloader verifies that NewHTTPDownloader creates a valid instance.
@@ -601,7 +601,7 @@ func TestHTTPDownloader_VerifyGPGSignature_Skipped(t *testing.T) {
 	defer server.Close()
 
 	tmpDir := t.TempDir()
-	t.Setenv("UNIGO_DATA_DIR", tmpDir)
+	t.Setenv("UNIPKG_DATA_DIR", tmpDir)
 	// Create a dummy keyring file so it passes the open check, but it might fail to parse keyring.
 	keyringPath := filepath.Join(tmpDir, "keyring.gpg")
 	os.WriteFile(keyringPath, []byte{}, 0o644)

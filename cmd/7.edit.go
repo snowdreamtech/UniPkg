@@ -10,17 +10,17 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/snowdreamtech/unigo/internal/config"
-	"github.com/snowdreamtech/unigo/internal/env"
+	"github.com/snowdreamtech/unipkg/internal/config"
+	"github.com/snowdreamtech/unipkg/internal/env"
 )
 
 var editCmd = &cobra.Command{
 	Use:   "edit",
 	Short: "Open the config file in $EDITOR",
-	Long: `Open the UniGo config file in your preferred editor.
+	Long: `Open the UniPkg config file in your preferred editor.
 
 Priority for finding an editor:
-1.  UNIGO_EDITOR environment variable
+1.  UNIPKG_EDITOR environment variable
 2.  VISUAL environment variable
 3.  EDITOR environment variable
 4.  Standard system defaults (vim, nano, notepad)`,

@@ -1,4 +1,4 @@
-module github.com/snowdreamtech/unigo
+module github.com/snowdreamtech/unipkg
 
 go 1.27.5
 

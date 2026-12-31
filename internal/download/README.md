@@ -40,7 +40,7 @@ package main
 import (
     "context"
     "fmt"
-    "github.com/snowdreamtech/unigo/internal/download"
+    "github.com/snowdreamtech/unipkg/internal/download"
 )
 
 func main() {

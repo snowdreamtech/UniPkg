@@ -9,12 +9,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/snowdreamtech/unigo/internal/cli/output"
-	"github.com/snowdreamtech/unigo/internal/env"
-	"github.com/snowdreamtech/unigo/internal/errors"
-	"github.com/snowdreamtech/unigo/internal/hello"
-	"github.com/snowdreamtech/unigo/internal/logger"
-	"github.com/snowdreamtech/unigo/internal/updater"
+	"github.com/snowdreamtech/unipkg/internal/cli/output"
+	"github.com/snowdreamtech/unipkg/internal/env"
+	"github.com/snowdreamtech/unipkg/internal/errors"
+	"github.com/snowdreamtech/unipkg/internal/logger"
+	"github.com/snowdreamtech/unipkg/internal/updater"
 )
 
 // RootCmd represents the base command structure.
@@ -38,9 +37,9 @@ func getOutputFormat() output.OutputFormat {
 }
 
 var rootCmd = &cobra.Command{
-	Use:   "unigo",
-	Short: "UniGo is a Golang template hello world application",
-	Long:  `A fast and flexible Golang template referencing UniRTM and helloworld.`,
+	Use:   "unipkg",
+	Short: "Official CLI tool for scaffolding, building, signing, and verifying .uni packages for UniHub",
+	Long:  `UniPkg (unipkg) is the official CLI toolchain for scaffolding, building, signing, inspecting, and verifying .uni packages for the UniHub ecosystem.`,
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		// Change directory if --cd is provided
 		if cdDir != "" {
@@ -64,12 +63,12 @@ var rootCmd = &cobra.Command{
 		updater.PromptIfAvailable(env.GitTag, cmd.Name())
 		return nil
 	},
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		if showVersion {
 			runVersion(cmd, args)
-			return
+			return nil
 		}
-		hello.PrintHello()
+		return cmd.Help()
 	},
 }
 

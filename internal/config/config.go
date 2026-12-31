@@ -11,7 +11,7 @@ import (
 	"github.com/pelletier/go-toml/v2"
 	"gopkg.in/yaml.v3"
 
-	"github.com/snowdreamtech/unigo/internal/env"
+	"github.com/snowdreamtech/unipkg/internal/env"
 )
 
 // Config represents the application configuration.
@@ -20,13 +20,13 @@ type Config struct {
 }
 
 // Load reads the configuration from the global config directory.
-// It prioritizes TOML (unigo.toml) over YAML (unigo.yaml/unigo.yml).
+// It prioritizes TOML (unipkg.toml) over YAML (unipkg.yaml/unipkg.yml).
 func Load() (*Config, error) {
 	configDir := env.GetConfigDir()
 	cfg := &Config{}
 
 	// Check TOML
-	tomlPath := filepath.Join(configDir, "unigo.toml")
+	tomlPath := filepath.Join(configDir, "unipkg.toml")
 	if data, err := os.ReadFile(tomlPath); err == nil {
 		if err := toml.Unmarshal(data, cfg); err != nil {
 			return nil, fmt.Errorf("failed to parse TOML config: %w", err)
@@ -37,7 +37,7 @@ func Load() (*Config, error) {
 	}
 
 	// Check YAML
-	yamlPaths := []string{"unigo.yaml", "unigo.yml"}
+	yamlPaths := []string{"unipkg.yaml", "unipkg.yml"}
 	for _, yp := range yamlPaths {
 		yamlPath := filepath.Join(configDir, yp)
 		if data, err := os.ReadFile(yamlPath); err == nil {
@@ -54,9 +54,9 @@ func Load() (*Config, error) {
 	return cfg, nil
 }
 
-// Save writes the current configuration to unigo.toml in the global config directory atomically.
+// Save writes the current configuration to unipkg.toml in the global config directory atomically.
 func (c *Config) Save() error {
-	configPath := env.GetGlobalConfigPath() // Defaults to unigo.toml
+	configPath := env.GetGlobalConfigPath() // Defaults to unipkg.toml
 
 	dir := filepath.Dir(configPath)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -68,7 +68,7 @@ func (c *Config) Save() error {
 		return fmt.Errorf("failed to marshal config: %w", err)
 	}
 
-	tmpFile, err := os.CreateTemp(dir, "unigo-config-*.tmp")
+	tmpFile, err := os.CreateTemp(dir, "unipkg-config-*.tmp")
 	if err != nil {
 		return fmt.Errorf("failed to create temporary config file: %w", err)
 	}

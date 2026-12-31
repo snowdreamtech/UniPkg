@@ -1,0 +1,129 @@
+spec_version = "1.0.0"
+
+[metadata]
+id = "com.example.notes-server"
+type = "app"
+name = "Notes Server"
+version = "2.1.0-beta.1"
+description = "Self-hosted encrypted notes service with web UI and API"
+category = "utilities"
+subcategory = "notes"
+keywords = ["notes", "wiki", "knowledge", "sync"]
+author = "Example Cloud Ltd."
+license = "Proprietary"
+homepage = "https://example.com/notes-server"
+min_upgrade_version = "1.5.0"
+
+[metadata.i18n.zh-CN]
+name = "私有笔记服务"
+description = "支持端到端加密与本地存储的自托管笔记服务"
+
+[engines]
+unihub = ">=1.0.0"
+
+[database]
+mode = "isolated"
+
+[permissions]
+required = ["network:internet", "notify:send"]
+optional = ["vfs:write", "network:expose"]
+
+[permissions.reasons]
+"network:internet" = "Sync encrypted backups to remote S3-compatible storage"
+"notify:send" = "Deliver reminder and backup status alerts to UniHub"
+"vfs:write" = "Export Markdown or PDF backups into user-authorized folders"
+"network:expose" = "Allow administrator to bind a public subdomain via Gateway"
+
+[permissions.reasons.i18n.zh-CN]
+"network:internet" = "将加密备份同步至远程 S3 对象存储"
+"notify:send" = "向 UniHub 通知中心发送提醒与备份状态告警"
+"vfs:write" = "导出 Markdown 或 PDF 备份到用户授权的目录"
+"network:expose" = "允许管理员通过网关绑定独立子域名对外访问"
+
+[lifecycle]
+mode = "service"
+close_action = "hide"
+autostart = true
+keep_alive_ui = false
+single_instance = true
+
+[associations]
+mime_types = ["text/markdown"]
+extensions = [".md"]
+accepts_directory = false
+priority = 50
+protocols = ["notes"]
+
+[runtime]
+type = "process"
+platforms = ["linux/amd64", "linux/arm64", "darwin/arm64", "windows/amd64"]
+main = "bin/notes-server"
+args = [
+  "--port",
+  "{{PORT}}",
+  "--data-dir",
+  "{{DATA_DIR}}",
+  "--base-path",
+  "{{BASE_PATH}}",
+]
+port_env = "PORT"
+data_dir_env = "UNIHUB_DATA_DIR"
+strip_prefix = false
+health_path = "/healthz"
+startup_timeout_sec = 20
+stop_timeout_sec = 10
+
+[runtime.env]
+TZ = "UTC"
+GIN_MODE = "release"
+JWT_SECRET = "{{RANDOM_HEX_32}}"
+SESSION_KEY = "{{RANDOM_BASE64_32}}"
+
+[licensing]
+mode = "offline"
+grace_days = 7
+
+[window]
+default_width = 1120
+default_height = 760
+resizable = true
+maximized = false
+
+[configuration.site_title]
+type = "string"
+label = "Workspace Title"
+default = "My Notes"
+description = "Displayed in the notes header"
+pattern = "^.{1,64}$"
+order = 10
+group = "general"
+restart_required = false
+
+[configuration.backup_mode]
+type = "select"
+label = "Backup Schedule"
+default = "daily"
+options = ["off", "daily", "weekly"]
+order = 20
+group = "backup"
+restart_required = true
+
+[configuration.s3_access_key]
+type = "string"
+label = "S3 Access Key"
+default = ""
+secret = true
+order = 30
+group = "backup"
+env = "NOTES_S3_KEY"
+restart_required = true
+
+[configuration.max_upload_mb]
+type = "number"
+label = "Max Attachment Size (MB)"
+default = 50
+min = 1
+max = 1024
+order = 40
+group = "limits"
+restart_required = true

@@ -14,16 +14,16 @@ import (
 type EnvManager struct{}
 
 // Get returns the value of the environment variable with the given key,
-// searching with prefixes in order: UNIGO_, MISE_, and then the raw key.
-// Note: PATH is retrieved directly to avoid pollution from UNIGO_PATH/MISE_PATH.
+// searching with prefixes in order: UNIPKG_, MISE_, and then the raw key.
+// Note: PATH is retrieved directly to avoid pollution from UNIPKG_PATH/MISE_PATH.
 func Get(key string) string {
 	if key == "PATH" {
 		return os.Getenv("PATH")
 	}
 
 	value := ""
-	// 1. UNIGO_ prefix
-	if v := os.Getenv("UNIGO_" + key); v != "" {
+	// 1. UNIPKG_ prefix
+	if v := os.Getenv("UNIPKG_" + key); v != "" {
 		value = v
 	}
 	// 2. MISE_ prefix
@@ -71,7 +71,7 @@ func GithubProxy() string {
 
 var (
 	// ProjectName Project Name
-	ProjectName string = "unigo"
+	ProjectName string = "unipkg"
 
 	// Author Author
 	Author string = "Snowdream Tech <snowdreamtech@qq.com>"
@@ -92,10 +92,10 @@ var (
 	COPYRIGHT string = "Copyright (c) 2023-present SnowdreamTech Inc."
 
 	// LICENSE LICENSE
-	LICENSE string = "MIT <https://github.com/snowdreamtech/unigo/blob/main/LICENSE>"
+	LICENSE string = "MIT <https://github.com/snowdreamtech/unipkg/blob/main/LICENSE>"
 
 	// Config Config File Path
-	Config string = "unigo.toml"
+	Config string = "unipkg.toml"
 
 	// Debug indicates whether the application should run in debug mode.
 	Debug bool

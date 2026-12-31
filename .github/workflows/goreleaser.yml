@@ -327,7 +327,7 @@ jobs:
           echo "Warming up Go Proxy for ${TAG}..."
           # Wait up to 60 seconds for Go proxy to sync the new tag
           for i in $(seq 1 12); do
-            if curl -s -f "https://proxy.golang.org/github.com/snowdreamtech/unigo/@v/${TAG}.info" > /dev/null; then
+            if curl -s -f "https://proxy.golang.org/github.com/snowdreamtech/unipkg/@v/${TAG}.info" > /dev/null; then
               echo "✅ Go Proxy is ready!"
               exit 0
             fi
@@ -383,7 +383,7 @@ jobs:
         shell: sh
         run: |
           # npm/scripts/build.sh was already executed by GoReleaser after_hooks.
-          # Platform packages (npm/unigo-*/bin/) and package.json files are ready.
+          # Platform packages (npm/unipkg-*/bin/) and package.json files are ready.
           echo '=== Publishing platform sub-packages ==='
           for pkg in npm/*/; do
             [ -f "${pkg}package.json" ] || continue
@@ -521,8 +521,8 @@ jobs:
           GH_TOKEN: ${{ secrets.WORKFLOW_SECRET || secrets.GITHUB_TOKEN }}
         run: |
           gh release download "$TAG" \
-            --repo snowdreamtech/UniGo \
-            --pattern 'unigo_*linux_amd64.tar.gz' \
+            --repo snowdreamtech/UniPkg \
+            --pattern 'unipkg_*linux_amd64.tar.gz' \
             --pattern 'checksums.txt' \
             --pattern 'checksums.txt.sigstore.json' || true
 
@@ -538,7 +538,7 @@ jobs:
             VERIFIED=false
             for attempt in 1 2 3; do
               if cosign verify-blob \
-                --certificate-identity "https://github.com/snowdreamtech/UniGo/.github/workflows/goreleaser.yml@refs/tags/$TAG" \
+                --certificate-identity "https://github.com/snowdreamtech/UniPkg/.github/workflows/goreleaser.yml@refs/tags/$TAG" \
                 --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
                 --bundle checksums.txt.sigstore.json \
                 checksums.txt; then
@@ -560,12 +560,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.WORKFLOW_SECRET || secrets.GITHUB_TOKEN }}
         run: |
-          TARGET_ASSET=$(find . -maxdepth 1 -name 'unigo_*linux_amd64.tar.gz' | head -n 1)
+          TARGET_ASSET=$(find . -maxdepth 1 -name 'unipkg_*linux_amd64.tar.gz' | head -n 1)
           if [ -n "$TARGET_ASSET" ]; then
             for attempt in 1 2 3; do
               if gh attestation verify "$TARGET_ASSET" \
-                --repo snowdreamtech/UniGo \
-                --signer-repo snowdreamtech/UniGo; then
+                --repo snowdreamtech/UniPkg \
+                --signer-repo snowdreamtech/UniPkg; then
                 echo "SLSA attestation verified successfully on attempt $attempt"
                 exit 0
               fi

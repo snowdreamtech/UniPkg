@@ -395,13 +395,13 @@ func TestDownloadConcurrent_LargeFileThreadSelection(t *testing.T) {
 func TestVerifyGPGSignature_FailedToParseKeyring(t *testing.T) {
 	// Create a tmp data dir with a corrupt (invalid GPG) keyring file
 	tmpDir := t.TempDir()
-	keysDir := filepath.Join(tmpDir, "unigo")
+	keysDir := filepath.Join(tmpDir, "unipkg")
 	require.NoError(t, os.MkdirAll(keysDir, 0o755))
 	keyringPath := filepath.Join(keysDir, "keyring.gpg")
 	// Write garbage so openpgp.ReadKeyRing fails
 	require.NoError(t, os.WriteFile(keyringPath, []byte("NOT A VALID GPG KEYRING GARBAGE DATA"), 0o644))
 
-	t.Setenv("UNIGO_DATA_DIR", tmpDir)
+	t.Setenv("UNIPKG_DATA_DIR", tmpDir)
 
 	content := []byte("test file")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

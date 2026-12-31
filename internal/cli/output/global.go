@@ -7,7 +7,7 @@ import (
 	"os"
 	"sync"
 
-	"github.com/snowdreamtech/unigo/internal/env"
+	"github.com/snowdreamtech/unipkg/internal/env"
 )
 
 var (

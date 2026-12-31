@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/snowdreamtech/unigo/internal/errors"
+	"github.com/snowdreamtech/unipkg/internal/errors"
 )
 
 func TestHTTPDownloader_CheckRedirect(t *testing.T) {

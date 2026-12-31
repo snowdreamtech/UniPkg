@@ -1,0 +1,95 @@
+spec_version = "1.0.0"
+
+[metadata]
+id = "com.example.markdown-reader"
+type = "app"
+name = "Markdown Reader"
+version = "1.2.0"
+description = "Lightweight offline Markdown reader with local folder preview"
+category = "utilities"
+subcategory = "reader"
+keywords = ["markdown", "reader", "docs", "notes"]
+author = "Example Studio"
+license = "MIT"
+homepage = "https://example.com/markdown-reader"
+min_upgrade_version = "1.0.0"
+
+[metadata.i18n.zh-CN]
+name = "Markdown 阅读器"
+description = "轻量级离线 Markdown 阅读与本地目录预览工具"
+
+[metadata.i18n.ja-JP]
+name = "Markdown リーダー"
+description = "軽量オフライン Markdown ビューア"
+
+[engines]
+unihub = ">=1.0.0 <2.0.0"
+
+[database]
+mode = "none"
+
+[permissions]
+required = ["vfs:read"]
+optional = ["clipboard:write"]
+
+[permissions.reasons]
+"vfs:read" = "Read Markdown files and images inside user-authorized folders"
+"clipboard:write" = "Copy rendered snippets or code blocks to clipboard"
+
+[permissions.reasons.i18n.zh-CN]
+"vfs:read" = "读取用户授权目录中的 Markdown 文档与本地配图"
+"clipboard:write" = "一键复制渲染后的文本或代码块到剪贴板"
+
+[lifecycle]
+mode = "foreground"
+close_action = "destroy"
+autostart = false
+keep_alive_ui = false
+single_instance = false
+
+[associations]
+mime_types = ["text/markdown", "text/plain"]
+extensions = [".md", ".markdown"]
+accepts_directory = true
+priority = 60
+
+[runtime]
+type = "static"
+platforms = ["universal"]
+
+[window]
+default_width = 960
+default_height = 680
+resizable = true
+maximized = false
+
+[configuration.theme_font]
+type = "select"
+label = "Reader Font"
+default = "sans"
+description = "Typography family used for Markdown preview"
+options = [
+  { value = "sans", label = "Sans-serif" },
+  { value = "serif", label = "Serif" },
+  { value = "mono", label = "Monospace" },
+]
+order = 10
+group = "appearance"
+restart_required = false
+
+[configuration.theme_font.i18n.zh-CN]
+label = "阅读字体"
+description = "Markdown 正文预览使用的字体家族"
+
+[configuration.font_size]
+type = "number"
+label = "Font Size (px)"
+default = 16
+min = 12
+max = 28
+order = 20
+group = "appearance"
+restart_required = false
+
+[x_build]
+channel = "stable"

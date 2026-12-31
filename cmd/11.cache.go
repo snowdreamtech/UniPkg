@@ -14,11 +14,11 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/snowdreamtech/unigo/internal/cli/output"
-	"github.com/snowdreamtech/unigo/internal/database"
-	"github.com/snowdreamtech/unigo/internal/env"
-	"github.com/snowdreamtech/unigo/internal/repository/sqlite"
-	"github.com/snowdreamtech/unigo/internal/service"
+	"github.com/snowdreamtech/unipkg/internal/cli/output"
+	"github.com/snowdreamtech/unipkg/internal/database"
+	"github.com/snowdreamtech/unipkg/internal/env"
+	"github.com/snowdreamtech/unipkg/internal/repository/sqlite"
+	"github.com/snowdreamtech/unipkg/internal/service"
 )
 
 // init registers the cache command and its subcommands to the root command.

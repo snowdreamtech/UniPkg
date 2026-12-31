@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/snowdreamtech/unigo/internal/errors"
-	"github.com/snowdreamtech/unigo/internal/repository"
+	"github.com/snowdreamtech/unipkg/internal/errors"
+	"github.com/snowdreamtech/unipkg/internal/repository"
 )
 
 // CacheManager manages cache storage with TTL, checksum verification, and automatic cleanup

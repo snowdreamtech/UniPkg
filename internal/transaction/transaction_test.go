@@ -13,16 +13,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/snowdreamtech/unigo/internal/database"
-	"github.com/snowdreamtech/unigo/internal/repository"
-	"github.com/snowdreamtech/unigo/internal/repository/sqlite"
+	"github.com/snowdreamtech/unipkg/internal/database"
+	"github.com/snowdreamtech/unipkg/internal/repository"
+	"github.com/snowdreamtech/unipkg/internal/repository/sqlite"
 )
 
 func setupTestDB(t *testing.T) (*database.DB, func()) {
 	t.Helper()
 
 	tempDir := t.TempDir()
-	dbPath := filepath.Join(tempDir, "unigo_test.db")
+	dbPath := filepath.Join(tempDir, "unipkg_test.db")
 
 	config := database.Config{
 		Path:    dbPath,

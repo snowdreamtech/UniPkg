@@ -11,16 +11,16 @@ import (
 	"github.com/pterm/pterm"
 	"github.com/spf13/cobra"
 
-	"github.com/snowdreamtech/unigo/internal/env"
-	"github.com/snowdreamtech/unigo/internal/utils"
+	"github.com/snowdreamtech/unipkg/internal/env"
+	"github.com/snowdreamtech/unipkg/internal/utils"
 )
 
 var dfHumanReadable bool
 
 var dfCmd = &cobra.Command{
 	Use:   "df",
-	Short: "Display the disk usage of unigo data directories",
-	Long:  `Display the disk usage of various folders within the unigo data directory.`,
+	Short: "Display the disk usage of unipkg data directories",
+	Long:  `Display the disk usage of various folders within the unipkg data directory.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		dataDir := env.GetDataDir()
 

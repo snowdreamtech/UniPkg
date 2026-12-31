@@ -1,0 +1,14 @@
+spec_version = "1.0"
+
+[metadata]
+id = "com.example.uptime-kuma"
+type = "app"
+name = "Uptime Monitor"
+version = "1.0.0"
+
+[engines]
+unihub = ">=1.0.0"
+
+[runtime]
+type = "container"
+port = 3001

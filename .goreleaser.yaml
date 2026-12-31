@@ -6,7 +6,7 @@
 # vim: set ts=2 sw=2 tw=0 fo=cnqoj
 
 version: 2
-project_name: unigo
+project_name: unipkg
 
 report_sizes: true
 
@@ -31,22 +31,22 @@ before:
     - go run ./main.go generate manpage -d ./manpages
 
 builds:
-  - id: unigo
-    binary: unigo
+  - id: unipkg
+    binary: unipkg
     env:
       - CGO_ENABLED=0
     flags:
       - -trimpath
     ldflags:
       - -s -w
-      - -X 'github.com/snowdreamtech/unigo/internal/env.ProjectName=unigo'
-      - -X 'github.com/snowdreamtech/unigo/internal/env.Author=Snowdream Tech <snowdreamtech@qq.com>'
-      - -X github.com/snowdreamtech/unigo/internal/env.BuildTime={{.Date}}
-      - -X github.com/snowdreamtech/unigo/internal/env.CommitHash={{.ShortCommit}}
-      - -X github.com/snowdreamtech/unigo/internal/env.CommitHashFull={{.FullCommit}}
-      - -X github.com/snowdreamtech/unigo/internal/env.GitTag={{.Tag}}
-      - -X 'github.com/snowdreamtech/unigo/internal/env.COPYRIGHT=Copyright (c) 2026-present SnowdreamTech Inc.'
-      - -X 'github.com/snowdreamtech/unigo/internal/env.LICENSE=MIT <https://github.com/snowdreamtech/unigo/blob/main/LICENSE>'
+      - -X 'github.com/snowdreamtech/unipkg/internal/env.ProjectName=unipkg'
+      - -X 'github.com/snowdreamtech/unipkg/internal/env.Author=Snowdream Tech <snowdreamtech@qq.com>'
+      - -X github.com/snowdreamtech/unipkg/internal/env.BuildTime={{.Date}}
+      - -X github.com/snowdreamtech/unipkg/internal/env.CommitHash={{.ShortCommit}}
+      - -X github.com/snowdreamtech/unipkg/internal/env.CommitHashFull={{.FullCommit}}
+      - -X github.com/snowdreamtech/unipkg/internal/env.GitTag={{.Tag}}
+      - -X 'github.com/snowdreamtech/unipkg/internal/env.COPYRIGHT=Copyright (c) 2026-present SnowdreamTech Inc.'
+      - -X 'github.com/snowdreamtech/unipkg/internal/env.LICENSE=MIT <https://github.com/snowdreamtech/unipkg/blob/main/LICENSE>'
     goos:
       - linux
       - darwin
@@ -68,7 +68,7 @@ builds:
     mod_timestamp: "{{ .CommitTimestamp }}"
 
 archives:
-  - id: unigo
+  - id: unipkg
     formats: [tar.gz]
     # This name template makes the OS and Arch compatible with uname and includes the version.
     name_template: >-
@@ -128,15 +128,15 @@ release:
   prerelease: auto
   github:
     owner: snowdreamtech
-    name: unigo
+    name: unipkg
   header: |
-    **UniGo** is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
+    **UniPkg** is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
   footer: |
-    **Full Changelog**: https://github.com/snowdreamtech/unigo/compare/{{ .PreviousTag }}...{{ .Tag }}
+    **Full Changelog**: https://github.com/snowdreamtech/unipkg/compare/{{ .PreviousTag }}...{{ .Tag }}
 
     ## 🤝 Contributing
 
-    Contributions are welcome! Please read our [Contributing Guide](https://github.com/snowdreamtech/unigo/blob/main/CONTRIBUTING.md) first.
+    Contributions are welcome! Please read our [Contributing Guide](https://github.com/snowdreamtech/unipkg/blob/main/CONTRIBUTING.md) first.
 
 source:
   enabled: true
@@ -186,10 +186,10 @@ changelog:
 nfpms:
   - id: default
     file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
-    homepage: https://github.com/snowdreamtech/unigo
+    homepage: https://github.com/snowdreamtech/unipkg
     maintainer: "Snowdream Tech <snowdreamtech@qq.com>"
     description: |-
-      UniGo is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
+      UniPkg is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
     license: MIT
     vendor: SnowdreamTech
     bindir: /usr/bin
@@ -203,18 +203,18 @@ nfpms:
     dependencies:
       - git
     contents:
-      - src: ./completions/unigo.bash
-        dst: /usr/share/bash-completion/completions/unigo
+      - src: ./completions/unipkg.bash
+        dst: /usr/share/bash-completion/completions/unipkg
         file_info:
           mode: 0644
           mtime: "{{ .CommitDate }}"
-      - src: ./completions/unigo.zsh
-        dst: /usr/share/zsh/vendor-completions/_unigo
+      - src: ./completions/unipkg.zsh
+        dst: /usr/share/zsh/vendor-completions/_unipkg
         file_info:
           mode: 0644
           mtime: "{{ .CommitDate }}"
-      - src: ./completions/unigo.fish
-        dst: /usr/share/fish/vendor_completions.d/unigo.fish
+      - src: ./completions/unipkg.fish
+        dst: /usr/share/fish/vendor_completions.d/unipkg.fish
         file_info:
           mode: 0644
           mtime: "{{ .CommitDate }}"
@@ -224,7 +224,7 @@ nfpms:
           mode: 0644
           mtime: "{{ .CommitDate }}"
       - src: LICENSE
-        dst: /usr/share/doc/unigo/copyright
+        dst: /usr/share/doc/unipkg/copyright
         file_info:
           mode: 0644
           mtime: "{{ .CommitDate }}"
@@ -241,16 +241,16 @@ nfpms:
 
 snapcrafts:
   - name_template: "{{ .ProjectName }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
-    summary: UniGo CLI Application
+    summary: UniPkg CLI Application
     description: |
-      UniGo is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
+      UniPkg is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
     grade: stable
     confinement: classic
     publish: false
     disable: "{{ if .IsNightly }}true{{ end }}"
 
 flatpak:
-  - app_id: io.github.snowdreamtech.unigo
+  - app_id: io.github.snowdreamtech.unipkg
     runtime: org.freedesktop.Platform
     runtime_version: "24.08"
     sdk: org.freedesktop.Sdk
@@ -280,41 +280,41 @@ signs:
       - --yes # Enables keyless signing via OIDC token
 
 homebrew_casks:
-  - name: unigo
+  - name: unipkg
     binaries:
-      - unigo
+      - unipkg
     manpages:
-      - manpages/unigo.1
+      - manpages/unipkg.1
     completions:
-      bash: completions/unigo.bash
-      zsh: completions/unigo.zsh
-      fish: completions/unigo.fish
+      bash: completions/unipkg.bash
+      zsh: completions/unipkg.zsh
+      fish: completions/unipkg.fish
     repository:
       owner: snowdreamtech
       name: homebrew-tap
-    homepage: "https://github.com/snowdreamtech/unigo"
+    homepage: "https://github.com/snowdreamtech/unipkg"
     url:
-      template: "https://github.com/snowdreamtech/unigo/releases/download/{{ .Tag }}/{{ .ArtifactName }}"
-    description: "UniGo is a fast, flexible, and enterprise-grade Golang CLI application and foundational template."
+      template: "https://github.com/snowdreamtech/unipkg/releases/download/{{ .Tag }}/{{ .ArtifactName }}"
+    description: "UniPkg is a fast, flexible, and enterprise-grade Golang CLI application and foundational template."
     license: "MIT"
     hooks:
       post:
         install: |
           if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/unigo"]
+            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/unipkg"]
           end
 
 winget:
-  - name: unigo
+  - name: unipkg
     publisher: SnowdreamTech
     license: MIT
-    homepage: https://github.com/snowdreamtech/unigo
-    short_description: UniGo CLI Application
+    homepage: https://github.com/snowdreamtech/unipkg
+    short_description: UniPkg CLI Application
     repository:
       owner: snowdreamtech
       name: winget-pkgs
       token: "{{ .Env.WORKFLOW_SECRET }}"
-      branch: "unigo-{{.Version}}"
+      branch: "unipkg-{{.Version}}"
       pull_request:
         enabled: true
         base:
@@ -327,8 +327,8 @@ scoops:
       owner: snowdreamtech
       name: scoop-bucket
       token: "{{ .Env.WORKFLOW_SECRET }}"
-    homepage: https://github.com/snowdreamtech/unigo
-    description: UniGo is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
+    homepage: https://github.com/snowdreamtech/unipkg
+    description: UniPkg is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
     license: MIT
 
 nix:
@@ -336,33 +336,33 @@ nix:
       owner: snowdreamtech
       name: nur
       token: "{{ .Env.WORKFLOW_SECRET }}"
-    homepage: https://github.com/snowdreamtech/unigo
-    description: UniGo is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
+    homepage: https://github.com/snowdreamtech/unipkg
+    description: UniPkg is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
     license: mit
     skip_upload: auto
 
 aurs:
-  - homepage: https://github.com/snowdreamtech/unigo
-    description: UniGo is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
+  - homepage: https://github.com/snowdreamtech/unipkg
+    description: UniPkg is a fast, flexible, and enterprise-grade Golang CLI application and foundational template.
     maintainers:
       - "Snowdream Tech <snowdreamtech@qq.com>"
     license: MIT
     private_key: "{{ .Env.AUR_KEY }}"
-    git_url: "ssh://aur@aur.archlinux.org/unigo-bin.git"
+    git_url: "ssh://aur@aur.archlinux.org/unipkg-bin.git"
     package: |-
       # bin
-      install -Dm755 "./unigo" "${pkgdir}/usr/bin/unigo"
+      install -Dm755 "./unipkg" "${pkgdir}/usr/bin/unipkg"
 
       # license
-      install -Dm644 "./LICENSE" "${pkgdir}/usr/share/licenses/unigo/LICENSE"
+      install -Dm644 "./LICENSE" "${pkgdir}/usr/share/licenses/unipkg/LICENSE"
 
       # completions
       mkdir -p "${pkgdir}/usr/share/bash-completion/completions/"
       mkdir -p "${pkgdir}/usr/share/zsh/site-functions/"
       mkdir -p "${pkgdir}/usr/share/fish/vendor_completions.d/"
-      install -Dm644 "./completions/unigo.bash" "${pkgdir}/usr/share/bash-completion/completions/unigo"
-      install -Dm644 "./completions/unigo.zsh" "${pkgdir}/usr/share/zsh/site-functions/_unigo"
-      install -Dm644 "./completions/unigo.fish" "${pkgdir}/usr/share/fish/vendor_completions.d/unigo.fish"
+      install -Dm644 "./completions/unipkg.bash" "${pkgdir}/usr/share/bash-completion/completions/unipkg"
+      install -Dm644 "./completions/unipkg.zsh" "${pkgdir}/usr/share/zsh/site-functions/_unipkg"
+      install -Dm644 "./completions/unipkg.fish" "${pkgdir}/usr/share/fish/vendor_completions.d/unipkg.fish"
 
       # man pages
-      install -Dm644 "./manpages/unigo.1.gz" "${pkgdir}/usr/share/man/man1/unigo.1.gz"
+      install -Dm644 "./manpages/unipkg.1.gz" "${pkgdir}/usr/share/man/man1/unipkg.1.gz"

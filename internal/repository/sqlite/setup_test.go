@@ -11,14 +11,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/snowdreamtech/unigo/internal/database"
+	"github.com/snowdreamtech/unipkg/internal/database"
 )
 
 // setupTestDB creates a temporary SQLite database for testing and returns the connection and a cleanup function.
 func setupTestDB(t *testing.T) (*database.DB, func()) {
 	t.Helper()
 
-	tempDir, err := os.MkdirTemp("", "unigo_test_*")
+	tempDir, err := os.MkdirTemp("", "unipkg_test_*")
 	require.NoError(t, err)
 
 	dbPath := filepath.Join(tempDir, "test.db")

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"runtime"
 
-	"github.com/snowdreamtech/unigo/internal/logger"
+	"github.com/snowdreamtech/unipkg/internal/logger"
 )
 
 // HelloPrinter provides greeting output functionality.

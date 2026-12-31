@@ -1,0 +1,16 @@
+spec_version = "1.0"
+
+[metadata]
+id = "com.example.webhook-relay"
+type = "app"
+name = "Webhook Relay"
+version = "1.0.0"
+
+[engines]
+unihub = ">=1.0.0"
+
+[runtime]
+type = "process"
+platforms = ["linux/amd64", "linux/arm64"]
+main = "bin/webhook-relay"
+args = ["--port", "{{PORT}}"]

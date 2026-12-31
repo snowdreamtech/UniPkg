@@ -1,44 +1,43 @@
-# UniGo
+# UniPkg
 
-[![CI Pipeline](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniGo/ci.yml?branch=main&label=CI%20Pipeline)](https://github.com/snowdreamtech/UniGo/actions/workflows/ci.yml)
-[![CD Pipeline](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniGo/cd.yml?branch=main&label=CD%20Pipeline)](https://github.com/snowdreamtech/UniGo/actions/workflows/cd.yml)
-[![CodeQL](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniGo/codeql.yml?branch=main&label=CodeQL&logo=github)](https://github.com/snowdreamtech/UniGo/actions/workflows/codeql.yml)
-[![Multi-OS Verified](https://img.shields.io/badge/Verified-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://github.com/snowdreamtech/UniGo/actions/workflows/ci.yml)
-[![Security Audit](https://img.shields.io/badge/Security-Zizmor%20%7C%20Trivy%20%7C%20Gitleaks-brightgreen)](https://github.com/snowdreamtech/UniGo/actions/workflows/ci.yml)
-[![SBOM Available](https://img.shields.io/badge/SBOM-Available-success)](https://github.com/snowdreamtech/UniGo/releases/latest)
+[![CI Pipeline](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniPkg/ci.yml?branch=main&label=CI%20Pipeline)](https://github.com/snowdreamtech/UniPkg/actions/workflows/ci.yml)
+[![CD Pipeline](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniPkg/cd.yml?branch=main&label=CD%20Pipeline)](https://github.com/snowdreamtech/UniPkg/actions/workflows/cd.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/snowdreamtech/UniPkg/codeql.yml?branch=main&label=CodeQL&logo=github)](https://github.com/snowdreamtech/UniPkg/actions/workflows/codeql.yml)
+[![Multi-OS Verified](https://img.shields.io/badge/Verified-Linux%20%7C%20macOS%20%7C%20Windows-blue)](https://github.com/snowdreamtech/UniPkg/actions/workflows/ci.yml)
+[![Security Audit](https://img.shields.io/badge/Security-Zizmor%20%7C%20Trivy%20%7C%20Gitleaks-brightgreen)](https://github.com/snowdreamtech/UniPkg/actions/workflows/ci.yml)
+[![SBOM Available](https://img.shields.io/badge/SBOM-Available-success)](https://github.com/snowdreamtech/UniPkg/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/MIT)
-[![Release](https://img.shields.io/github/v/release/snowdreamtech/UniGo?logo=github&sort=semver)](https://github.com/snowdreamtech/UniGo/releases/latest)
-[![Dependabot Enabled](https://img.shields.io/badge/Dependabot-Enabled-brightgreen?logo=dependabot)](https://github.com/snowdreamtech/UniGo/blob/main/.github/dependabot.yml)
+[![Release](https://img.shields.io/github/v/release/snowdreamtech/UniPkg?logo=github&sort=semver)](https://github.com/snowdreamtech/UniPkg/releases/latest)
+[![Dependabot Enabled](https://img.shields.io/badge/Dependabot-Enabled-brightgreen?logo=dependabot)](https://github.com/snowdreamtech/UniPkg/blob/main/.github/dependabot.yml)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit)
-[![GitHub Stars](https://img.shields.io/github/stars/snowdreamtech/UniGo?style=social)](https://github.com/snowdreamtech/UniGo)
-[![GitHub Issues](https://img.shields.io/github/issues/snowdreamtech/UniGo)](https://github.com/snowdreamtech/UniGo/issues)
-[![Code Size](https://img.shields.io/github/languages/code-size/snowdreamtech/UniGo)](https://github.com/snowdreamtech/UniGo)
+[![GitHub Stars](https://img.shields.io/github/stars/snowdreamtech/UniPkg?style=social)](https://github.com/snowdreamtech/UniPkg)
+[![GitHub Issues](https://img.shields.io/github/issues/snowdreamtech/UniPkg)](https://github.com/snowdreamtech/UniPkg/issues)
+[![Code Size](https://img.shields.io/github/languages/code-size/snowdreamtech/UniPkg)](https://github.com/snowdreamtech/UniPkg)
 
 [English](README.md) | [简体中文](README_zh-CN.md)
 
-UniGo is a fast, flexible, and enterprise-grade Golang CLI template inspired by UniRTM and helloworld. It provides a robust foundation for building modern command-line applications in Go, featuring beautiful terminal output, structured logging, built-in caching, and a comprehensive CI/CD pipeline.
+UniPkg (`unipkg`) is the official CLI toolchain for scaffolding, building, signing, inspecting, and verifying `.uni` packages for the UniHub ecosystem.
 
 ## 🌟 Features
 
-- **Modern CLI Architecture**: Built with Go 1.24+ and Cobra, providing a structured and extensible command-line application framework.
-- **Beautiful Output**: Utilizes `pterm` for rich, colorful, and interactive terminal output.
-- **Structured Logging**: Built-in support for Go's standard `slog` package for high-performance structured logging.
-- **Robust Tooling**: Includes built-in commands like `doctor`, `self-update`, `cache`, `config`, and `license`.
-- **Triple Guarantee Quality**: 100% code purity enforced through IDE checks, Pre-commit hooks, and GitHub Actions integrated quality gates.
+- **Project Scaffolding (`unipkg init`)**: Generate standard `.uni` package templates for `static`, `process`, `container`, and `plugin` runtimes (with optional `--with-bridge` theme-sync boilerplate).
+- **Deterministic Packaging (`unipkg build`)**: Package `.uni` archives deterministically with SHA-256 checksums (`checksums.sha256`) and optional PGP signatures (`signature.asc` / `publisher.asc`).
+- **Cryptographic Verification (`unipkg verify`)**: Validate archive safety (anti-traversal, symlink/XSS checks), 1:1 checksum integrity, manifest schema, and PGP trust policies.
+- **Metadata Inspection (`unipkg inspect`)**: Inspect `.uni` package metadata, declared permissions, trust level, and manifest details in JSON format.
+- **Key Generation (`unipkg keygen`)**: Generate RSA-2048 PGP keypairs (`publisher.pub.asc` / `publisher.key.asc`) for signing `.uni` packages.
 - **Cross-Platform Ready**: Runs seamlessly on macOS, Linux, and Windows.
 
 ## 🏗️ Architecture & Design
 
 ### Overview
 
-UniGo is engineered to solve the boilerplate problem when starting new Go CLI projects. It standardizes the development environment, architectural patterns, and automation pipelines out of the box.
+UniPkg is extracted from UniHub's `.uni` packaging engine into a dedicated, standalone CLI toolchain built on the UniGo CLI foundation.
 
 ### Core Components
 
-- **CLI Framework**: Utilizes `spf13/cobra` and `spf13/viper` for powerful command parsing and configuration management.
-- **UI & Logging**: Integrated `pterm` for UI components and `slog` for structured event logging.
-- **Database & Caching**: SQLite-backed (via `modernc.org/sqlite`) local caching and transactional data storage.
-- **Task Orchestration**: Configured with `UniRTM` for managing local development workflows (lint, test, verify).
+- **Manifest & Validation (`pkg/manifest`)**: Parses and validates `manifest.toml` against the `.uni` package specification (`static`, `process`, `container`, `plugin`).
+- **Package Engine (`internal/pkgmgr`)**: Handles deterministic `.uni` tarball creation, safe extraction, 1:1 SHA-256 checksums, PGP signing/verification, and revocation checks.
+- **CLI & Tooling (`cmd/`)**: Cobra-based CLI with `init`, `build`, `verify`, `inspect`, `keygen`, plus built-in `doctor`, `self-update`, `config`, and `completion` commands.
 
 ## 📖 Usage Guide
 
@@ -53,13 +52,13 @@ UniGo is engineered to solve the boilerplate problem when starting new Go CLI pr
 **Via NPM**:
 
 ```sh-session
-npm install -g @snowdreamtech/unigo
+npm install -g @snowdreamtech/unipkg
 ```
 
 **Via PyPI**:
 
 ```sh-session
-pip install snowdreamtech-unigo
+pip install snowdreamtech-unipkg
 ```
 
 ### Quick Start
@@ -68,16 +67,16 @@ pip install snowdreamtech-unigo
 2. **Initialize**: `unirtm run setup` (bootstraps core dependencies and hooks).
 3. **Install**: `unirtm run install` (installs project dependencies).
 4. **Verify**: `unirtm run verify` (ensures everything is green).
-5. **Build**: `go build -o unigo main.go`
+5. **Build**: `go build -o unipkg main.go`
 
 ### Available Commands
 
-- `unigo version`: Print the version number
-- `unigo doctor`: Check system health and diagnose issues
-- `unigo self-update`: Update to the latest version
-- `unigo cache`: Manage local cache
-- `unigo config`: Manage configuration
-- `unigo license`: Manage copyright license headers
+- `unipkg version`: Print the version number
+- `unipkg doctor`: Check system health and diagnose issues
+- `unipkg self-update`: Update to the latest version
+- `unipkg cache`: Manage local cache
+- `unipkg config`: Manage configuration
+- `unipkg license`: Manage copyright license headers
 
 ## 🛠️ Operations Guide
 
@@ -89,7 +88,7 @@ pip install snowdreamtech-unigo
 ### Troubleshooting
 
 - **Problem**: `unirtm run verify` fails with test errors.
-  - **Solution**: Ensure your code passes all Go unit tests. UniGo enforces strict coverage and race condition checks.
+  - **Solution**: Ensure your code passes all Go unit tests. UniPkg enforces strict coverage and race condition checks.
 - **Problem**: Pre-commit hooks fail.
   - **Solution**: The hooks often auto-fix issues (like formatting). Stage the modified files and commit again.
 
@@ -105,8 +104,8 @@ pip install snowdreamtech-unigo
 ### Local Development Setup
 
 ```bash
-git clone https://github.com/snowdreamtech/UniGo.git
-cd UniGo
+git clone https://github.com/snowdreamtech/UniPkg.git
+cd UniPkg
 unirtm run setup
 unirtm run install
 ```
@@ -134,4 +133,4 @@ See the [LICENSE](./LICENSE) file for the full license text.
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/image?repos=snowdreamtech/UniGo&type=date&legend=top-left)](https://www.star-history.com/?repos=snowdreamtech%2FUniGo&type=date&legend=top-left)
+[![Star History Chart](https://api.star-history.com/image?repos=snowdreamtech/UniPkg&type=date&legend=top-left)](https://www.star-history.com/?repos=snowdreamtech%2FUniPkg&type=date&legend=top-left)

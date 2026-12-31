@@ -29,11 +29,11 @@ import (
 	"golang.org/x/crypto/blake2b"
 	"golang.org/x/crypto/blake2s"
 
-	"github.com/snowdreamtech/unigo/internal/env"
-	"github.com/snowdreamtech/unigo/internal/errors"
-	"github.com/snowdreamtech/unigo/internal/gpg"
-	pkgHttp "github.com/snowdreamtech/unigo/internal/http"
-	"github.com/snowdreamtech/unigo/internal/logger"
+	"github.com/snowdreamtech/unipkg/internal/env"
+	"github.com/snowdreamtech/unipkg/internal/errors"
+	"github.com/snowdreamtech/unipkg/internal/gpg"
+	pkgHttp "github.com/snowdreamtech/unipkg/internal/http"
+	"github.com/snowdreamtech/unipkg/internal/logger"
 )
 
 // ErrGPGSkipped is returned when a signature file is not found (404) and verification is skipped.

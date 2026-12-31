@@ -105,7 +105,7 @@ formatters:
       sections:
         - standard
         - default
-        - prefix(github.com/snowdreamtech/unigo)
+        - prefix(github.com/snowdreamtech/unipkg)
     gofumpt:
       extra:
         group-params: true
