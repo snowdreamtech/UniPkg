@@ -18,6 +18,7 @@ NPM_DIR="${PROJECT_ROOT}/npm"
 REGISTRY="https://registry.npmjs.org"
 WORKFLOW="goreleaser.yml"
 REPO=""
+ENV_NAME=""
 PLACEHOLDER_VERSION="0.0.1"
 
 while [ $# -gt 0 ]; do
@@ -30,12 +31,16 @@ while [ $# -gt 0 ]; do
     WORKFLOW="$2"
     shift 2
     ;;
+  --env)
+    ENV_NAME="$2"
+    shift 2
+    ;;
   --version)
     PLACEHOLDER_VERSION="$2"
     shift 2
     ;;
   -h | --help)
-    echo "Usage: $0 [--repo owner/repo] [--workflow goreleaser.yml] [--version 0.0.1]"
+    echo "Usage: $0 [--repo owner/repo] [--workflow goreleaser.yml] [--env internal] [--version 0.0.1]"
     exit 0
     ;;
   *)
@@ -55,10 +60,16 @@ if [ -z "${REPO}" ]; then
   exit 1
 fi
 
+WORKFLOW_PATH="${PROJECT_ROOT}/.github/workflows/${WORKFLOW}"
+if [ -z "${ENV_NAME}" ] && [ -f "${WORKFLOW_PATH}" ]; then
+  ENV_NAME="$(sed -n 's/^[[:space:]]*environment:[[:space:]]*\([A-Za-z0-9_.-]*\).*/\1/p' "${WORKFLOW_PATH}" | head -n 1)"
+fi
+
 echo "=== npm Bootstrap ==="
-echo "Registry: ${REGISTRY}"
-echo "Repo:     ${REPO}"
-echo "Workflow: ${WORKFLOW}"
+echo "Registry:    ${REGISTRY}"
+echo "Repo:        ${REPO}"
+echo "Workflow:    ${WORKFLOW}"
+echo "Environment: ${ENV_NAME:-<none>}"
 
 if ! npm whoami --registry="${REGISTRY}" >/dev/null 2>&1; then
   echo "Not logged in to ${REGISTRY}; launching interactive npm login..."
@@ -91,13 +102,29 @@ for pkg_dir in "${NPM_DIR}"/*/; do
     npm publish "${stage}" --access public --registry="${REGISTRY}"
   fi
 
-  echo "[trust] ${pkg_name} -> ${REPO} (${WORKFLOW})..."
-  npm trust github "${pkg_name}" \
-    --file="${WORKFLOW}" \
-    --repo="${REPO}" \
-    --registry="${REGISTRY}" \
-    --allow-publish \
-    --yes
+  existing_trust="$(npm trust list "${pkg_name}" --json --registry="${REGISTRY}" 2>/dev/null || true)"
+  if printf '%s' "${existing_trust}" | grep -q "\"${WORKFLOW}\""; then
+    echo "[ok] trust already configured for ${pkg_name} (${WORKFLOW})"
+    continue
+  fi
+
+  echo "[trust] ${pkg_name} -> ${REPO} (${WORKFLOW}, env=${ENV_NAME:-none})..."
+  if [ -n "${ENV_NAME}" ]; then
+    npm trust github "${pkg_name}" \
+      --file="${WORKFLOW}" \
+      --repo="${REPO}" \
+      --env="${ENV_NAME}" \
+      --registry="${REGISTRY}" \
+      --allow-publish \
+      --yes
+  else
+    npm trust github "${pkg_name}" \
+      --file="${WORKFLOW}" \
+      --repo="${REPO}" \
+      --registry="${REGISTRY}" \
+      --allow-publish \
+      --yes
+  fi
 done
 
 echo "✅ npm bootstrap complete!"
