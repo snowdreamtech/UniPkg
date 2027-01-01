@@ -96,6 +96,7 @@ for pkg_dir in "${NPM_DIR}"/*/; do
     --file="${WORKFLOW}" \
     --repo="${REPO}" \
     --registry="${REGISTRY}" \
+    --allow-publish \
     --yes
 done
 
