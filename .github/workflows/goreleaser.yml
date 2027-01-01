@@ -391,8 +391,14 @@ jobs:
               *-*/)
                 pkg_name=$(node -p "require('./${pkg}package.json').name" 2>/dev/null || echo "${pkg}")
                 pkg_ver=$(node -p "require('./${pkg}package.json').version" 2>/dev/null || echo "")
-                if [ -n "${pkg_name}" ] && [ -n "${pkg_ver}" ] && npm view "${pkg_name}@${pkg_ver}" version >/dev/null 2>&1; then
+                if [ -n "${pkg_name}" ] && [ -n "${pkg_ver}" ] && npm view "${pkg_name}@${pkg_ver}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
                   echo "⚠️  [skip] ${pkg_name}@${pkg_ver} is already published on npm."
+                  continue
+                fi
+                # npm OIDC requires the package to exist and have a trusted publisher configured beforehand.
+                # Skip gracefully on uninitialized packages so the rest of the release pipeline is not blocked.
+                if [ -n "${pkg_name}" ] && ! npm view "${pkg_name}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+                  echo "⚠️  [skip] ${pkg_name} is not initialized on npm yet. Run 'sh npm/scripts/bootstrap.sh' locally once to publish a placeholder and configure OIDC trusted publishing."
                   continue
                 fi
                 echo "[publish] ${pkg_name} (${pkg_ver}) ..."
@@ -410,8 +416,10 @@ jobs:
               *)
                 root_name=$(node -p "require('./${pkg}package.json').name" 2>/dev/null || echo "${pkg}")
                 root_ver=$(node -p "require('./${pkg}package.json').version" 2>/dev/null || echo "")
-                if [ -n "${root_name}" ] && [ -n "${root_ver}" ] && npm view "${root_name}@${root_ver}" version >/dev/null 2>&1; then
+                if [ -n "${root_name}" ] && [ -n "${root_ver}" ] && npm view "${root_name}@${root_ver}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
                   echo "⚠️  [skip] ${root_name}@${root_ver} is already published on npm."
+                elif [ -n "${root_name}" ] && ! npm view "${root_name}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+                  echo "⚠️  [skip] ${root_name} is not initialized on npm yet. Run 'sh npm/scripts/bootstrap.sh' locally once to publish a placeholder and configure OIDC trusted publishing."
                 else
                   echo "[publish] ${root_name} (${root_ver}) ..."
                   npm publish "${pkg}" --access public --provenance --registry=https://registry.npmjs.org
