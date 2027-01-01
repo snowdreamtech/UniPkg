@@ -102,12 +102,6 @@ for pkg_dir in "${NPM_DIR}"/*/; do
     npm publish "${stage}" --access public --registry="${REGISTRY}"
   fi
 
-  existing_trust="$(npm trust list "${pkg_name}" --json --registry="${REGISTRY}" 2>/dev/null || true)"
-  if printf '%s' "${existing_trust}" | grep -q "\"${WORKFLOW}\""; then
-    echo "[ok] trust already configured for ${pkg_name} (${WORKFLOW})"
-    continue
-  fi
-
   echo "[trust] ${pkg_name} -> ${REPO} (${WORKFLOW}, env=${ENV_NAME:-none})..."
   if [ -n "${ENV_NAME}" ]; then
     npm trust github "${pkg_name}" \

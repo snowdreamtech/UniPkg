@@ -1,7 +1,7 @@
 {
   "name": "@snowdreamtech/unipkg",
   "version": "{{VERSION}}",
-  "description": "UniPkg - Universal Runtime Manager: enterprise-grade foundational toolchain for multi-AI IDE collaboration",
+  "description": "Official CLI tool for scaffolding, building, signing, and verifying .uni packages for UniHub",
   "license": "MIT",
   "homepage": "https://github.com/snowdreamtech/unipkg",
   "repository": {
